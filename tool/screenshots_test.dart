@@ -2,7 +2,7 @@
 //
 // 実行: flutter test tool/screenshots_test.dart   （check.bat からも実行される）
 // 出力: ランバイク/appstore_screenshots/latest/<言語>/ に 1206x2622 のPNG
-//       ja=日本語 / en=英語 / zh=繁体字中国語 / ko=韓国語 / th=タイ語 / de=ドイツ語
+//       ja=日本語 / en=英語 / zh=繁体字中国語 / zh-Hans=簡体字中国語 / ko=韓国語 / th=タイ語 / de=ドイツ語
 //       （App Store Connect の「iPhone 6.3インチ」枠にそのまま入れられるサイズ）
 //
 // 仕組み: テスト用の仮想画面に本物の画面ウィジェットを表示して画像にする。
@@ -62,6 +62,12 @@ const List<_ShotLang> _langs = [
       fontFile: '../shot_fonts/NotoSansTC.ttf',
       childName: '小宇',
       courses: ['中央公園賽道', '河濱賽道']),
+  _ShotLang(
+      'zh-Hans', Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
+      font: 'Noto Sans SC',
+      fontFile: '../shot_fonts/NotoSansSC.ttf',
+      childName: '小明',
+      courses: ['中央公园赛道', '河滨赛道']),
   _ShotLang('ko', Locale('ko'),
       font: 'Noto Sans KR',
       fontFile: '../shot_fonts/NotoSansKR.ttf',

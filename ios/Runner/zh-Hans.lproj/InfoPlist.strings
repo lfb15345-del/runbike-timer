@@ -1,0 +1,6 @@
+/* アプリ名と、カメラ・マイク・写真の許可をお願いするときの文（zh-Hans） */
+"CFBundleDisplayName" = "平衡车计时器";
+"NSCameraUsageDescription" = "使用相机录下骑行的视频。";
+"NSMicrophoneUsageDescription" = "录像时使用麦克风录下周围的声音。";
+"NSPhotoLibraryAddUsageDescription" = "将录下的视频保存到照片图库。";
+"NSPhotoLibraryUsageDescription" = "需要访问照片图库以保存录下的视频。";

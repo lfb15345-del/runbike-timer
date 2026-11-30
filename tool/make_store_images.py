@@ -1,17 +1,19 @@
 """
-App Store 用の「見出し付きスクリーンショット」を作る道具（6言語）
+App Store 用の「見出し付きスクリーンショット」を作る道具（7言語）
 
 使い方（runbike_app フォルダで実行。Pillow が必要。タイ語をきれいに出すには raqm 対応の Pillow）:
   1) flutter test tool/screenshots_test.dart   … アプリの実際の画面を言語ごとに撮る
   2) python tool/make_store_images.py         … 見出しを付けて仕上げる
+     （言語を絞るときは後ろに書く。例: python tool/make_store_images.py zh-Hans）
 
 入力: ../appstore_screenshots/latest/<言語>/*.png
 出力: ../appstore_screenshots/store/<言語>/ に 1206x2622 のPNG（App Store の 6.3インチ枠用）
-      言語: ja=日本語 / en=英語 / zh=繁体字中国語 / ko=韓国語 / th=タイ語 / de=ドイツ語
+      言語: ja=日本語 / en=英語 / zh=繁体字中国語 / zh-Hans=簡体字中国語 / ko=韓国語 / th=タイ語 / de=ドイツ語
 見出しの文言は下の CAPTIONS を書き換える。並び順 = ストアに並べる順。
 日本語以外のフォントは ../shot_fonts/ に置く（無い言語は飛ばす）。
 """
 import os
+import sys
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -25,6 +27,7 @@ FONTS = {
     'ja': JP_FONT,
     'en': JP_FONT,
     'zh': os.path.join(EXTRA_FONTS, 'NotoSansTC.ttf'),
+    'zh-Hans': os.path.join(EXTRA_FONTS, 'NotoSansSC.ttf'),
     'ko': os.path.join(EXTRA_FONTS, 'NotoSansKR.ttf'),
     'th': os.path.join(EXTRA_FONTS, 'NotoSansThai.ttf'),
     'de': JP_FONT,
@@ -71,6 +74,14 @@ CAPTIONS = {
         ('個人最佳成績\n一目了然', '依孩子分別管理、分享紀錄'),
         ('自由設定\n練習菜單', '可調整騎乘秒數、休息秒數與次數'),
         ('賽道和天氣\n也一起記錄', '留下在哪裡、什麼條件下騎的紀錄'),
+    ],
+    'zh-Hans': [
+        ('像比赛一样的\n起跑音效', '3、2、1、GO！计时器自动开始'),
+        ('终点只要\n点一下', '大大的数字，远远就看得清楚'),
+        ('间歇训练\n轻松搞定', '用屏幕颜色和声音提示骑行与休息'),
+        ('个人最佳成绩\n一目了然', '按孩子分别管理、分享记录'),
+        ('自由设置\n练习计划', '可调整骑行秒数、休息秒数与次数'),
+        ('赛道和天气\n也一起记录', '记下在哪里、什么条件下骑的'),
     ],
     'ko': [
         ('실제 경기와 같은\n출발 신호음', '3, 2, 1, GO! 타이머가 자동으로 시작'),
@@ -177,7 +188,10 @@ def make(lang, src, headline, sub, index, out_dir):
 
 
 def main():
+    only = sys.argv[1:]  # 言語を指定したときは、その言語だけ作る
     for lang, captions in CAPTIONS.items():
+        if only and lang not in only:
+            continue
         src_dir = os.path.join(SHOTS, 'latest', lang)
         if not os.path.isdir(src_dir):
             print(f'[{lang}] 元の画面がないので飛ばします:', os.path.abspath(src_dir))

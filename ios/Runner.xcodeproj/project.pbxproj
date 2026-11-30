@@ -64,6 +64,7 @@
 		B1A10C0000000000000000B4 /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		B1A10C0000000000000000B5 /* th */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = th; path = th.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		B1A10C0000000000000000B6 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		B1A10C0000000000000000B7 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -200,6 +201,7 @@
 				en,
 				ja,
 				"zh-Hant",
+				"zh-Hans",
 				ko,
 				th,
 				de,
@@ -327,6 +329,7 @@
 				B1A10C0000000000000000B4 /* ko */,
 				B1A10C0000000000000000B5 /* th */,
 				B1A10C0000000000000000B6 /* de */,
+				B1A10C0000000000000000B7 /* zh-Hans */,
 			);
 			name = InfoPlist.strings;
 			sourceTree = "<group>";

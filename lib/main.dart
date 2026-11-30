@@ -21,7 +21,7 @@ import 'widgets/runbike_mark.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // 端末の言語から表示言語を決める（日本語・英語・繁体字・タイ語・韓国語）
+  // 端末の言語から表示言語を決める（日本語・英語・中国語の繁体字と簡体字・タイ語・韓国語・ドイツ語）
   AppLanguage.current = AppLanguage.resolve(PlatformDispatcher.instance.locales);
   await DatabaseService.init();
   // 音の基本設定（ほかのアプリの音と共存・裏に回っても鳴らせる）

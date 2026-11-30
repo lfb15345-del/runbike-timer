@@ -9,31 +9,31 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
-  String get appTitle => '滑步車計時器';
+  String get appTitle => '平衡车计时器';
 
   @override
-  String get audioPreparing => '正在準備音效…';
+  String get audioPreparing => '正在准备音效…';
 
   @override
-  String get tapToStart => '點一下開始';
+  String get tapToStart => '点一下开始';
 
   @override
-  String get tapRequiredNote => '為了播放聲音，請先點一下畫面';
+  String get tapRequiredNote => '为了播放声音，请先点一下屏幕';
 
   @override
-  String get cannotSwitchTabWhileRecording => '錄影中無法切換分頁';
+  String get cannotSwitchTabWhileRecording => '录像中无法切换页面';
 
   @override
-  String get tabMeasure => '計時';
+  String get tabMeasure => '计时';
 
   @override
-  String get tabPractice => '練習';
+  String get tabPractice => '练习';
 
   @override
-  String get tabAnalysis => '紀錄・分享';
+  String get tabAnalysis => '记录·分享';
 
   @override
-  String get tabCourse => '賽道';
+  String get tabCourse => '赛道';
 
   @override
   String get tabWhistle => '哨子';
@@ -42,10 +42,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cancel => '取消';
 
   @override
-  String get delete => '刪除';
+  String get delete => '删除';
 
   @override
-  String get save => '儲存';
+  String get save => '保存';
 
   @override
   String timeSec(String time) {
@@ -58,101 +58,101 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get notSelected => '未選擇';
+  String get notSelected => '未选择';
 
   @override
   String videoSavedToPhotos(String album) {
-    return '影片已儲存到照片（相簿「$album」）';
+    return '视频已保存到照片（相册“$album”）';
   }
 
   @override
-  String get videoSavedInApp => '無法儲存到照片，已先保存在 App 內';
+  String get videoSavedInApp => '无法保存到照片，已先保存在 App 内';
 
   @override
-  String get videoSaveFailed => '影片儲存失敗';
+  String get videoSaveFailed => '视频保存失败';
 
   @override
-  String get cameraStartFailed => '無法啟動相機';
+  String get cameraStartFailed => '无法启动相机';
 
   @override
   String photoAccessDenied(String app) {
-    return '未允許取用照片，無法儲存影片。\n請到「設定 → $app → 照片」選擇「完整取用權限」';
+    return '未允许访问照片，无法保存视频。\n请到“设置 → $app → 照片”选择“完全访问”';
   }
 
   @override
-  String get practiceRunningStopFirst => '練習正在進行中，請先停止練習再開始';
+  String get practiceRunningStopFirst => '练习正在进行中，请先停止练习再开始';
 
   @override
   String get cancelled => '已中止';
 
   @override
-  String get viewRecording => '查看錄影';
+  String get viewRecording => '查看录像';
 
   @override
-  String get registerChildFirst => '請先新增小騎士';
+  String get registerChildFirst => '请先添加小骑士';
 
   @override
   String personalBest(String time) {
-    return '$time 秒　刷新個人最佳！';
+    return '$time 秒　刷新个人最佳！';
   }
 
   @override
   String recordSaved(String time) {
-    return '已記錄 $time 秒！';
+    return '已记录 $time 秒！';
   }
 
   @override
-  String get chooseChild => '選擇小騎士';
+  String get chooseChild => '选择小骑士';
 
   @override
-  String get rename => '修改名稱';
+  String get rename => '修改名称';
 
   @override
-  String get addNewChild => '新增小騎士';
+  String get addNewChild => '添加小骑士';
 
   @override
-  String get change => '變更';
+  String get change => '更改';
 
   @override
-  String get deleteConfirmTitle => '確認刪除';
+  String get deleteConfirmTitle => '确认删除';
 
   @override
   String deleteChildMessage(String name) {
-    return '要刪除 $name 嗎？\n紀錄也將無法查看。';
+    return '要删除 $name 吗？\n记录也将无法查看。';
   }
 
   @override
-  String get enterChildName => '輸入小騎士的名字';
+  String get enterChildName => '输入小骑士的名字';
 
   @override
-  String get childNameHint => '例：小安';
+  String get childNameHint => '例：小明';
 
   @override
-  String get add => '新增';
+  String get add => '添加';
 
   @override
-  String get modeSolo => '個人';
+  String get modeSolo => '个人';
 
   @override
-  String get modeTeam => '團隊';
+  String get modeTeam => '团队';
 
   @override
   String get startSound => '起跑音效';
 
   @override
-  String get runBgm => '騎乘中音樂';
+  String get runBgm => '骑行中音乐';
 
   @override
-  String get recordVideo => '錄影';
+  String get recordVideo => '录像';
 
   @override
-  String get recordingNow => '錄影中';
+  String get recordingNow => '录像中';
 
   @override
   String get abort => '中止';
 
   @override
-  String get goal => '終點！';
+  String get goal => '终点！';
 
   @override
   String teamPlace(int rank, String time) {
@@ -160,57 +160,57 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get nextRace => '下一場';
+  String get nextRace => '下一场';
 
   @override
-  String get btOffset => '藍牙延遲';
+  String get btOffset => '蓝牙延迟';
 
   @override
-  String get soundSilent => '無聲';
+  String get soundSilent => '无声';
 
   @override
   String get soundBasic => '基本';
 
   @override
-  String get soundFinal => '決賽';
+  String get soundFinal => '决赛';
 
   @override
-  String get soundSemi => '準決賽';
+  String get soundSemi => '半决赛';
 
   @override
-  String get bgmNone => '無';
+  String get bgmNone => '无';
 
   @override
   String get bgmSpeed => '速度';
 
   @override
-  String get bgmRock => '搖滾';
+  String get bgmRock => '摇滚';
 
   @override
-  String get bgm8bit => '8位元';
+  String get bgm8bit => '8位';
 
   @override
   String practiceVideosSaved(int count, String album) {
-    return '已將 $count 段騎乘影片儲存到照片（相簿「$album」）';
+    return '已将 $count 段骑行视频保存到照片（相册“$album”）';
   }
 
   @override
-  String get measureRunningStopFirst => '計時正在進行中，請先結束計時再開始';
+  String get measureRunningStopFirst => '计时正在进行中，请先结束计时再开始';
 
   @override
-  String get intervalPractice => '間歇訓練';
+  String get intervalPractice => '间歇训练';
 
   @override
-  String get total => '合計';
+  String get total => '合计';
 
   @override
-  String get ride => '騎乘';
+  String get ride => '骑行';
 
   @override
   String get rest => '休息';
 
   @override
-  String get rounds => '次數';
+  String get rounds => '次数';
 
   @override
   String get unitSec => '秒';
@@ -219,23 +219,23 @@ class AppLocalizationsZh extends AppLocalizations {
   String get unitTimes => '次';
 
   @override
-  String get bgmOff => '無聲';
+  String get bgmOff => '无声';
 
   @override
-  String get bgmMetronome => '節拍器';
+  String get bgmMetronome => '节拍器';
 
   @override
-  String get bgmUpbeat => '輕快';
+  String get bgmUpbeat => '轻快';
 
   @override
-  String get recordEachRide => '每次騎乘都錄影';
+  String get recordEachRide => '每次骑行都录像';
 
   @override
-  String get paused => '已暫停';
+  String get paused => '已暂停';
 
   @override
   String recordingSavedCount(int count) {
-    return '錄影中・已存 $count 段';
+    return '录像中·已存 $count 段';
   }
 
   @override
@@ -244,10 +244,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get captionReady => '聽到起跑音後出發';
+  String get captionReady => '听到起跑音后出发';
 
   @override
-  String get captionLastOne => '最後一趟！';
+  String get captionLastOne => '最后一趟！';
 
   @override
   String captionNext(int n) {
@@ -260,14 +260,14 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get resume => '繼續';
+  String get resume => '继续';
 
   @override
-  String get pause => '暫停';
+  String get pause => '暂停';
 
   @override
   String speedRecordFor(String time) {
-    return '$time秒 的速度紀錄';
+    return '$time秒 的速度记录';
   }
 
   @override
@@ -278,7 +278,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String shareTitle(String name) {
-    return '$name 今天的紀錄';
+    return '$name 今天的记录';
   }
 
   @override
@@ -300,75 +300,75 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shareBest => '★最佳';
 
   @override
-  String get resultsCopied => '已複製結果！';
+  String get resultsCopied => '已复制结果！';
 
   @override
-  String get selectChild => '選擇小騎士：';
+  String get selectChild => '选择小骑士：';
 
   @override
-  String get todayCount => '今日次數';
+  String get todayCount => '今日次数';
 
   @override
   String get todayBest => '今日最佳';
 
   @override
-  String get allTimeBest => '歷史最佳';
+  String get allTimeBest => '历史最佳';
 
   @override
-  String get speedRecords => '速度紀錄';
+  String get speedRecords => '速度记录';
 
   @override
-  String get bestTopSpeed => '歷史最高速度';
+  String get bestTopSpeed => '历史最高速度';
 
   @override
-  String get bestAvgSpeed => '歷史最佳平均速度';
+  String get bestAvgSpeed => '历史最佳平均速度';
 
   @override
-  String get todayRides => '今日騎乘紀錄';
+  String get todayRides => '今日骑行记录';
 
   @override
-  String get tapSwipeHint => '點一下輸入速度／滑動刪除';
+  String get tapSwipeHint => '点一下输入速度／滑动删除';
 
   @override
-  String get noRidesToday => '今天還沒有紀錄';
+  String get noRidesToday => '今天还没有记录';
 
   @override
-  String get deleteRideTitle => '刪除紀錄';
+  String get deleteRideTitle => '删除记录';
 
   @override
   String deleteRideMessage(String time) {
-    return '要刪除 $time秒 的紀錄嗎？';
+    return '要删除 $time秒 的记录吗？';
   }
 
   @override
-  String get shareToday => '分享今日紀錄';
+  String get shareToday => '分享今日记录';
 
   @override
-  String get registerChildInTimer => '請在「計時」分頁新增小騎士';
+  String get registerChildInTimer => '请在“计时”页添加小骑士';
 
   @override
-  String get courseSaved => '已儲存賽道資訊';
+  String get courseSaved => '已保存赛道信息';
 
   @override
-  String get courseTitle => '賽道設定';
+  String get courseTitle => '赛道设置';
 
   @override
-  String get savedChip => '已儲存';
+  String get savedChip => '已保存';
 
   @override
-  String get courseIntro => '可輸入今天練習賽道的資訊（選填）';
+  String get courseIntro => '可填写今天练习赛道的信息（选填）';
 
   @override
-  String get courseName => '賽道名稱';
+  String get courseName => '赛道名称';
 
   @override
-  String get courseNameHint => '例：公園賽道';
+  String get courseNameHint => '例：公园赛道';
 
   @override
-  String get courseLength => '賽道全長（m）';
+  String get courseLength => '赛道全长（m）';
 
   @override
-  String get firstStraight => '起跑直線長度（m）';
+  String get firstStraight => '起跑直道长度（m）';
 
   @override
   String exampleNumber(int n) {
@@ -376,22 +376,22 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get curvesLabel => '彎道數：';
+  String get curvesLabel => '弯道数：';
 
   @override
   String get surfaceLabel => '路面：';
 
   @override
-  String get weatherLabel => '天氣：';
+  String get weatherLabel => '天气：';
 
   @override
-  String get surfaceAsphalt => '柏油';
+  String get surfaceAsphalt => '沥青';
 
   @override
   String get surfaceGrass => '草地';
 
   @override
-  String get surfaceIndoor => '室內';
+  String get surfaceIndoor => '室内';
 
   @override
   String get surfaceGravel => '碎石';
@@ -403,28 +403,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get weatherSunny => '晴天';
 
   @override
-  String get weatherCloudy => '陰天';
+  String get weatherCloudy => '阴天';
 
   @override
   String get weatherRain => '雨天';
 
   @override
-  String get weatherWindy => '有風';
+  String get weatherWindy => '有风';
 
   @override
-  String get memo => '備註';
+  String get memo => '备注';
 
   @override
-  String get memoHint => '可自由填寫備註';
+  String get memoHint => '可自由填写备注';
 
   @override
-  String get saveCourse => '儲存';
+  String get saveCourse => '保存';
 
   @override
-  String get pastCourses => '過去的賽道';
+  String get pastCourses => '以往的赛道';
 
   @override
-  String get pastCoursesNote => '可依日期查看已儲存的賽道';
+  String get pastCoursesNote => '可按日期查看已保存的赛道';
 
   @override
   String get todayChip => '今天';
@@ -434,45 +434,45 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String courseLengthShort(String v) {
-    return '全長${v}m';
+    return '全长${v}m';
   }
 
   @override
   String courseStraightShort(String v) {
-    return '直線${v}m';
+    return '直道${v}m';
   }
 
   @override
   String courseCurvesShort(int n) {
-    return '$n個彎道';
+    return '$n个弯道';
   }
 
   @override
   String memoValue(String note) {
-    return '備註：$note';
+    return '备注：$note';
   }
 
   @override
-  String get bgNotificationText => '計時進行中（點一下返回）';
+  String get bgNotificationText => '计时进行中（点一下返回）';
 
   @override
   String get shareFooter =>
-      '#滑步車計時器 #滑步車\nhttps://apps.apple.com/app/id6788356167';
+      '#平衡车计时器 #平衡车 #滑步车\nhttps://apps.apple.com/app/id6788356167';
 
   @override
-  String get shareImage => '分享圖片';
+  String get shareImage => '分享图片';
 
   @override
   String get shareText => '文字';
 
   @override
-  String get cardPersonalBest => '個人最佳！';
+  String get cardPersonalBest => '个人最佳！';
 
   @override
-  String get cardShareButton => '分享這張圖片';
+  String get cardShareButton => '分享这张图片';
 
   @override
-  String get cardFooter => 'App Store 上架中';
+  String get cardFooter => '已上架 App Store';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
