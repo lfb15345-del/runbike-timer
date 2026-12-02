@@ -137,7 +137,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get modeTeam => '团队';
 
   @override
-  String get startSound => '起跑音效';
+  String get startSound => '出发音';
 
   @override
   String get runBgm => '骑行中音乐';
@@ -244,7 +244,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get captionReady => '听到起跑音后出发';
+  String get captionReady => '听到出发音后起跑';
 
   @override
   String get captionLastOne => '最后一趟！';
@@ -457,7 +457,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get shareFooter =>
-      '#平衡车计时器 #平衡车 #滑步车\nhttps://apps.apple.com/app/id6788356167';
+      '#平衡车计时器 #儿童平衡车 #滑步车\nhttps://apps.apple.com/app/id6788356167';
 
   @override
   String get shareImage => '分享图片';
