@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../constants/store_config.dart';
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
 import 'runbike_mark.dart';
@@ -188,11 +189,12 @@ class ShareCard extends StatelessWidget {
                                   fontSize: 14,
                                   fontWeight: FontWeight.w900,
                                   color: AppTheme.paper)),
-                          Text(l.cardFooter,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                  fontSize: 11, color: Colors.white54)),
+                          if (cardFooterFor(l) != null)
+                            Text(cardFooterFor(l)!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                    fontSize: 11, color: Colors.white54)),
                         ],
                       ),
                     ),
@@ -290,7 +292,7 @@ class _ShareCardSheetState extends State<_ShareCardSheet> {
         files: [
           XFile.fromData(bytes, name: 'runbike_timer.png', mimeType: 'image/png')
         ],
-        text: l.shareFooter,
+        text: shareFooterFor(l),
         sharePositionOrigin: origin,
       ));
     } catch (e) {

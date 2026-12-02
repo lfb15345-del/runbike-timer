@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- ホーム画面に出るアプリ名 -->
-    <string name="app_name">滑步車計時器</string>
+    <!-- ホーム画面に出るアプリ名（中国本土など簡体字の端末） -->
+    <string name="app_name">平衡车计时器</string>
 </resources>

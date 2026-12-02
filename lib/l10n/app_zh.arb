@@ -138,5 +138,18 @@
   "shareText": "文字",
   "cardPersonalBest": "个人最佳！",
   "cardShareButton": "分享这张图片",
-  "cardFooter": "已上架 App Store"
+  "cardFooter": "已上架 App Store",
+  "privacyPolicy": "隐私政策",
+  "consentTitle": "个人信息保护提示",
+  "consentBody": "欢迎使用本应用！\n本应用完全不联网，不收集、不上传任何个人信息。孩子的名字和成绩只保存在您的手机里。相机和麦克风只在您打开录像功能时使用。\n请阅读《隐私政策》了解详细内容。点击“同意”即表示您已阅读并同意。",
+  "consentReadPolicy": "阅读《隐私政策》",
+  "consentAgree": "同意",
+  "consentDisagree": "不同意",
+  "consentDeclinedBody": "不同意《隐私政策》将无法使用本应用。",
+  "consentViewAgain": "再次查看",
+  "consentExit": "退出应用",
+  "cameraNoticeTitle": "使用相机和麦克风",
+  "cameraNoticeBody": "录像功能需要使用相机和麦克风，用来录下孩子每次骑行的画面和声音。\n视频只保存在手机相册里，不会上传。\n接下来系统会询问是否允许使用相机、麦克风和相册。",
+  "cameraNoticeContinue": "继续",
+  "cameraNoticeLater": "暂不录像"
 }

@@ -477,4 +477,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cardFooter => 'Available on the App Store';
+
+  @override
+  String get privacyPolicy => 'Privacy Policy';
+
+  @override
+  String get consentTitle => 'About your privacy';
+
+  @override
+  String get consentBody =>
+      'Thanks for using this app!\nThis app never connects to the internet and does not collect or send any personal data. Your child\'s name and times are stored only on your phone. The camera and microphone are used only when you turn on recording.\nPlease read the Privacy Policy for details. Tapping \"Agree\" means you have read and agree to it.';
+
+  @override
+  String get consentReadPolicy => 'Read the Privacy Policy';
+
+  @override
+  String get consentAgree => 'Agree';
+
+  @override
+  String get consentDisagree => 'Disagree';
+
+  @override
+  String get consentDeclinedBody =>
+      'You can\'t use this app without agreeing to the Privacy Policy.';
+
+  @override
+  String get consentViewAgain => 'View again';
+
+  @override
+  String get consentExit => 'Exit app';
+
+  @override
+  String get cameraNoticeTitle => 'Camera and microphone';
+
+  @override
+  String get cameraNoticeBody =>
+      'Recording uses the camera and microphone to capture the video and sound of each run.\nVideos are saved only to your phone\'s photo gallery and are never uploaded.\nNext, your phone will ask for permission to use the camera, microphone and photos.';
+
+  @override
+  String get cameraNoticeContinue => 'Continue';
+
+  @override
+  String get cameraNoticeLater => 'Not now';
 }

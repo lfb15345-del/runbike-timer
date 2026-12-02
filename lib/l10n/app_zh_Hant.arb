@@ -138,5 +138,18 @@
   "shareText": "文字",
   "cardPersonalBest": "個人最佳！",
   "cardShareButton": "分享這張圖片",
-  "cardFooter": "App Store 上架中"
+  "cardFooter": "App Store 上架中",
+  "privacyPolicy": "隱私權政策",
+  "consentTitle": "個人資料保護說明",
+  "consentBody": "歡迎使用本應用程式！\n本應用程式完全不連網，不收集、不上傳任何個人資料。孩子的名字和成績只保存在您的手機裡。相機和麥克風只在您開啟錄影功能時使用。\n請閱讀《隱私權政策》了解詳細內容。點選「同意」即表示您已閱讀並同意。",
+  "consentReadPolicy": "閱讀《隱私權政策》",
+  "consentAgree": "同意",
+  "consentDisagree": "不同意",
+  "consentDeclinedBody": "不同意《隱私權政策》將無法使用本應用程式。",
+  "consentViewAgain": "再次查看",
+  "consentExit": "離開應用程式",
+  "cameraNoticeTitle": "使用相機和麥克風",
+  "cameraNoticeBody": "錄影功能需要使用相機和麥克風，用來錄下孩子每次騎乘的畫面和聲音。\n影片只保存在手機相簿裡，不會上傳。\n接下來系統會詢問是否允許使用相機、麥克風和相簿。",
+  "cameraNoticeContinue": "繼續",
+  "cameraNoticeLater": "暫不錄影"
 }

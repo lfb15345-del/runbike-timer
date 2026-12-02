@@ -473,4 +473,45 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get cardFooter => 'App Store에서 다운로드';
+
+  @override
+  String get privacyPolicy => '개인정보 처리방침';
+
+  @override
+  String get consentTitle => '개인정보 보호 안내';
+
+  @override
+  String get consentBody =>
+      '이용해 주셔서 감사합니다!\n이 앱은 인터넷에 전혀 연결하지 않으며, 개인정보를 수집하거나 전송하지 않습니다. 아이의 이름과 기록은 휴대폰에만 저장됩니다. 카메라와 마이크는 녹화를 켰을 때만 사용합니다.\n자세한 내용은 개인정보 처리방침을 읽어 주세요. \'동의\'를 누르면 읽고 동의한 것으로 봅니다.';
+
+  @override
+  String get consentReadPolicy => '개인정보 처리방침 읽기';
+
+  @override
+  String get consentAgree => '동의';
+
+  @override
+  String get consentDisagree => '동의하지 않음';
+
+  @override
+  String get consentDeclinedBody => '개인정보 처리방침에 동의하지 않으면 이 앱을 사용할 수 없습니다.';
+
+  @override
+  String get consentViewAgain => '다시 보기';
+
+  @override
+  String get consentExit => '앱 종료';
+
+  @override
+  String get cameraNoticeTitle => '카메라와 마이크 사용';
+
+  @override
+  String get cameraNoticeBody =>
+      '녹화 기능은 아이가 달릴 때마다 영상과 소리를 기록하기 위해 카메라와 마이크를 사용합니다.\n영상은 휴대폰 사진 앨범에만 저장되며 업로드되지 않습니다.\n이어서 카메라·마이크·사진 접근 권한을 묻는 화면이 나옵니다.';
+
+  @override
+  String get cameraNoticeContinue => '계속';
+
+  @override
+  String get cameraNoticeLater => '지금은 녹화 안 함';
 }

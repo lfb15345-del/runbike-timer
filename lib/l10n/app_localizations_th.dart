@@ -476,4 +476,46 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get cardFooter => 'ดาวน์โหลดได้ที่ App Store';
+
+  @override
+  String get privacyPolicy => 'นโยบายความเป็นส่วนตัว';
+
+  @override
+  String get consentTitle => 'เกี่ยวกับข้อมูลส่วนบุคคล';
+
+  @override
+  String get consentBody =>
+      'ขอบคุณที่ใช้แอปนี้!\nแอปนี้ไม่เชื่อมต่ออินเทอร์เน็ตเลย และไม่เก็บหรือส่งข้อมูลส่วนบุคคลใดๆ ชื่อและเวลาของลูกจะถูกบันทึกไว้ในโทรศัพท์ของคุณเท่านั้น กล้องและไมโครโฟนจะใช้เฉพาะเมื่อคุณเปิดการบันทึกวิดีโอ\nโปรดอ่านนโยบายความเป็นส่วนตัวเพื่อดูรายละเอียด การแตะ \"ยอมรับ\" หมายความว่าคุณได้อ่านและยอมรับแล้ว';
+
+  @override
+  String get consentReadPolicy => 'อ่านนโยบายความเป็นส่วนตัว';
+
+  @override
+  String get consentAgree => 'ยอมรับ';
+
+  @override
+  String get consentDisagree => 'ไม่ยอมรับ';
+
+  @override
+  String get consentDeclinedBody =>
+      'หากไม่ยอมรับนโยบายความเป็นส่วนตัว จะไม่สามารถใช้แอปนี้ได้';
+
+  @override
+  String get consentViewAgain => 'ดูอีกครั้ง';
+
+  @override
+  String get consentExit => 'ออกจากแอป';
+
+  @override
+  String get cameraNoticeTitle => 'การใช้กล้องและไมโครโฟน';
+
+  @override
+  String get cameraNoticeBody =>
+      'การบันทึกวิดีโอใช้กล้องและไมโครโฟน เพื่อบันทึกภาพและเสียงทุกครั้งที่ลูกปั่น\nวิดีโอจะถูกบันทึกไว้ในอัลบั้มรูปภาพของโทรศัพท์เท่านั้น และจะไม่ถูกอัปโหลด\nจากนั้นโทรศัพท์จะขออนุญาตใช้กล้อง ไมโครโฟน และรูปภาพ';
+
+  @override
+  String get cameraNoticeContinue => 'ดำเนินการต่อ';
+
+  @override
+  String get cameraNoticeLater => 'ยังไม่บันทึก';
 }

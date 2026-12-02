@@ -478,4 +478,46 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get cardFooter => 'Im App Store erhältlich';
+
+  @override
+  String get privacyPolicy => 'Datenschutzerklärung';
+
+  @override
+  String get consentTitle => 'Hinweis zum Datenschutz';
+
+  @override
+  String get consentBody =>
+      'Danke, dass du diese App nutzt!\nDiese App verbindet sich nie mit dem Internet und sammelt oder sendet keine persönlichen Daten. Name und Zeiten deines Kindes werden nur auf deinem Handy gespeichert. Kamera und Mikrofon werden nur verwendet, wenn du die Aufnahme einschaltest.\nBitte lies die Datenschutzerklärung für Details. Mit „Zustimmen“ bestätigst du, dass du sie gelesen hast und ihr zustimmst.';
+
+  @override
+  String get consentReadPolicy => 'Datenschutzerklärung lesen';
+
+  @override
+  String get consentAgree => 'Zustimmen';
+
+  @override
+  String get consentDisagree => 'Ablehnen';
+
+  @override
+  String get consentDeclinedBody =>
+      'Ohne Zustimmung zur Datenschutzerklärung kann die App nicht genutzt werden.';
+
+  @override
+  String get consentViewAgain => 'Erneut ansehen';
+
+  @override
+  String get consentExit => 'App beenden';
+
+  @override
+  String get cameraNoticeTitle => 'Kamera und Mikrofon';
+
+  @override
+  String get cameraNoticeBody =>
+      'Für die Aufnahme werden Kamera und Mikrofon verwendet, um Bild und Ton jeder Fahrt aufzuzeichnen.\nVideos werden nur in der Fotogalerie deines Handys gespeichert und nie hochgeladen.\nAnschließend fragt dein Handy nach der Erlaubnis für Kamera, Mikrofon und Fotos.';
+
+  @override
+  String get cameraNoticeContinue => 'Weiter';
+
+  @override
+  String get cameraNoticeLater => 'Jetzt nicht';
 }

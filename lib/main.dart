@@ -14,6 +14,8 @@ import 'services/sound_service.dart';
 import 'services/app_settings.dart';
 import 'services/background_keeper.dart';
 import 'services/web_camera_service.dart';
+import 'constants/store_config.dart';
+import 'huawei/consent_gate.dart';
 import 'theme.dart';
 import 'l10n/app_language.dart';
 import 'l10n/app_localizations.dart';
@@ -52,7 +54,12 @@ class RunbikeApp extends StatelessWidget {
       // テーマは theme.dart に一元化（色・ボタン・チップ・タブバー）
       theme: AppTheme.light(),
       // Web版は音声解禁画面を最初に表示
-      home: kIsWeb ? const WebAudioUnlockScreen() : const HomePage(),
+      // 華為（中国本土）版は、最初の起動でプライバシーポリシーへの同意をもらってから
+      home: kIsWeb
+          ? const WebAudioUnlockScreen()
+          : kHuaweiBuild
+              ? const ConsentGate(child: HomePage())
+              : const HomePage(),
     );
   }
 }

@@ -427,5 +427,31 @@
   "cardFooter": "App Store で配信中",
   "@shareFooter": {
     "description": "シェアの最後に付けるハッシュタグとApp Storeのリンク"
-  }
+  },
+  "privacyPolicy": "プライバシーポリシー",
+  "@privacyPolicy": {},
+  "consentTitle": "個人情報の取り扱いについて",
+  "@consentTitle": {},
+  "consentBody": "ご利用ありがとうございます。\nこのアプリはインターネットに一切つながず、個人情報を集めたり送ったりしません。お子さまの名前とタイムは、お使いのスマホの中だけに保存されます。カメラとマイクは、録画をオンにしたときだけ使います。\nくわしくはプライバシーポリシーをお読みください。「同意する」を押すと、読んで同意したものとします。",
+  "@consentBody": {},
+  "consentReadPolicy": "プライバシーポリシーを読む",
+  "@consentReadPolicy": {},
+  "consentAgree": "同意する",
+  "@consentAgree": {},
+  "consentDisagree": "同意しない",
+  "@consentDisagree": {},
+  "consentDeclinedBody": "プライバシーポリシーに同意いただけない場合、このアプリは使えません。",
+  "@consentDeclinedBody": {},
+  "consentViewAgain": "もう一度見る",
+  "@consentViewAgain": {},
+  "consentExit": "アプリを終了",
+  "@consentExit": {},
+  "cameraNoticeTitle": "カメラとマイクの利用",
+  "@cameraNoticeTitle": {},
+  "cameraNoticeBody": "録画では、お子さまが走るたびに映像と音を残すため、カメラとマイクを使います。\n動画はスマホの写真（アルバム）にだけ保存され、外に送られることはありません。\nこのあと、カメラ・マイク・写真の許可を求める画面が出ます。",
+  "@cameraNoticeBody": {},
+  "cameraNoticeContinue": "続ける",
+  "@cameraNoticeContinue": {},
+  "cameraNoticeLater": "今は録画しない",
+  "@cameraNoticeLater": {}
 }

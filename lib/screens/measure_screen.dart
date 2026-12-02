@@ -10,6 +10,7 @@ import '../services/background_keeper.dart';
 import '../services/review_prompter.dart';
 import '../services/web_camera_service.dart';
 import '../services/video_saver.dart';
+import '../huawei/camera_notice.dart';
 import '../widgets/bt_offset_control.dart';
 import '../widgets/camera_wipe.dart';
 import '../widgets/select_pill.dart';
@@ -291,6 +292,9 @@ class _MeasureScreenState extends State<MeasureScreen>
 
   /// 録画スイッチのON/OFF
   Future<void> _toggleRecording(bool value) async {
+    // 華為版だけ: カメラの許可を求める前に使い道を説明（断られたらOFFのまま）
+    if (value && !await CameraNotice.confirm(context)) return;
+    if (!mounted) return;
     MeasureScreen.isRecordingOn = value;
     if (kIsWeb) {
       // === Web版: JS経由でカメラ起動 ===

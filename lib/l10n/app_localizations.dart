@@ -940,6 +940,84 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'App Store で配信中'**
   String get cardFooter;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In ja, this message translates to:
+  /// **'プライバシーポリシー'**
+  String get privacyPolicy;
+
+  /// No description provided for @consentTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'個人情報の取り扱いについて'**
+  String get consentTitle;
+
+  /// No description provided for @consentBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'ご利用ありがとうございます。\nこのアプリはインターネットに一切つながず、個人情報を集めたり送ったりしません。お子さまの名前とタイムは、お使いのスマホの中だけに保存されます。カメラとマイクは、録画をオンにしたときだけ使います。\nくわしくはプライバシーポリシーをお読みください。「同意する」を押すと、読んで同意したものとします。'**
+  String get consentBody;
+
+  /// No description provided for @consentReadPolicy.
+  ///
+  /// In ja, this message translates to:
+  /// **'プライバシーポリシーを読む'**
+  String get consentReadPolicy;
+
+  /// No description provided for @consentAgree.
+  ///
+  /// In ja, this message translates to:
+  /// **'同意する'**
+  String get consentAgree;
+
+  /// No description provided for @consentDisagree.
+  ///
+  /// In ja, this message translates to:
+  /// **'同意しない'**
+  String get consentDisagree;
+
+  /// No description provided for @consentDeclinedBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'プライバシーポリシーに同意いただけない場合、このアプリは使えません。'**
+  String get consentDeclinedBody;
+
+  /// No description provided for @consentViewAgain.
+  ///
+  /// In ja, this message translates to:
+  /// **'もう一度見る'**
+  String get consentViewAgain;
+
+  /// No description provided for @consentExit.
+  ///
+  /// In ja, this message translates to:
+  /// **'アプリを終了'**
+  String get consentExit;
+
+  /// No description provided for @cameraNoticeTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'カメラとマイクの利用'**
+  String get cameraNoticeTitle;
+
+  /// No description provided for @cameraNoticeBody.
+  ///
+  /// In ja, this message translates to:
+  /// **'録画では、お子さまが走るたびに映像と音を残すため、カメラとマイクを使います。\n動画はスマホの写真（アルバム）にだけ保存され、外に送られることはありません。\nこのあと、カメラ・マイク・写真の許可を求める画面が出ます。'**
+  String get cameraNoticeBody;
+
+  /// No description provided for @cameraNoticeContinue.
+  ///
+  /// In ja, this message translates to:
+  /// **'続ける'**
+  String get cameraNoticeContinue;
+
+  /// No description provided for @cameraNoticeLater.
+  ///
+  /// In ja, this message translates to:
+  /// **'今は録画しない'**
+  String get cameraNoticeLater;
 }
 
 class _AppLocalizationsDelegate

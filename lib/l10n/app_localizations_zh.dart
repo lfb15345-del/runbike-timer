@@ -473,6 +473,47 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cardFooter => '已上架 App Store';
+
+  @override
+  String get privacyPolicy => '隐私政策';
+
+  @override
+  String get consentTitle => '个人信息保护提示';
+
+  @override
+  String get consentBody =>
+      '欢迎使用本应用！\n本应用完全不联网，不收集、不上传任何个人信息。孩子的名字和成绩只保存在您的手机里。相机和麦克风只在您打开录像功能时使用。\n请阅读《隐私政策》了解详细内容。点击“同意”即表示您已阅读并同意。';
+
+  @override
+  String get consentReadPolicy => '阅读《隐私政策》';
+
+  @override
+  String get consentAgree => '同意';
+
+  @override
+  String get consentDisagree => '不同意';
+
+  @override
+  String get consentDeclinedBody => '不同意《隐私政策》将无法使用本应用。';
+
+  @override
+  String get consentViewAgain => '再次查看';
+
+  @override
+  String get consentExit => '退出应用';
+
+  @override
+  String get cameraNoticeTitle => '使用相机和麦克风';
+
+  @override
+  String get cameraNoticeBody =>
+      '录像功能需要使用相机和麦克风，用来录下孩子每次骑行的画面和声音。\n视频只保存在手机相册里，不会上传。\n接下来系统会询问是否允许使用相机、麦克风和相册。';
+
+  @override
+  String get cameraNoticeContinue => '继续';
+
+  @override
+  String get cameraNoticeLater => '暂不录像';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -944,4 +985,45 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get cardFooter => 'App Store 上架中';
+
+  @override
+  String get privacyPolicy => '隱私權政策';
+
+  @override
+  String get consentTitle => '個人資料保護說明';
+
+  @override
+  String get consentBody =>
+      '歡迎使用本應用程式！\n本應用程式完全不連網，不收集、不上傳任何個人資料。孩子的名字和成績只保存在您的手機裡。相機和麥克風只在您開啟錄影功能時使用。\n請閱讀《隱私權政策》了解詳細內容。點選「同意」即表示您已閱讀並同意。';
+
+  @override
+  String get consentReadPolicy => '閱讀《隱私權政策》';
+
+  @override
+  String get consentAgree => '同意';
+
+  @override
+  String get consentDisagree => '不同意';
+
+  @override
+  String get consentDeclinedBody => '不同意《隱私權政策》將無法使用本應用程式。';
+
+  @override
+  String get consentViewAgain => '再次查看';
+
+  @override
+  String get consentExit => '離開應用程式';
+
+  @override
+  String get cameraNoticeTitle => '使用相機和麥克風';
+
+  @override
+  String get cameraNoticeBody =>
+      '錄影功能需要使用相機和麥克風，用來錄下孩子每次騎乘的畫面和聲音。\n影片只保存在手機相簿裡，不會上傳。\n接下來系統會詢問是否允許使用相機、麥克風和相簿。';
+
+  @override
+  String get cameraNoticeContinue => '繼續';
+
+  @override
+  String get cameraNoticeLater => '暫不錄影';
 }

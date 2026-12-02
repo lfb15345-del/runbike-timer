@@ -8,6 +8,7 @@ import '../services/sound_service.dart';
 import '../services/app_settings.dart';
 import '../services/background_keeper.dart';
 import '../services/practice_recorder.dart';
+import '../huawei/camera_notice.dart';
 import '../widgets/bt_offset_control.dart';
 import '../widgets/camera_wipe.dart';
 import '../widgets/select_pill.dart';
@@ -143,7 +144,10 @@ class _PracticeScreenState extends State<PracticeScreen>
   }
 
   /// 録画スイッチのON/OFF（ONの間はカメラ映像の小窓が出る）
-  void _toggleRecording(bool value) {
+  Future<void> _toggleRecording(bool value) async {
+    // 華為版だけ: カメラの許可を求める前に使い道を説明（断られたらOFFのまま）
+    if (value && !await CameraNotice.confirm(context)) return;
+    if (!mounted) return;
     PracticeScreen.isRecordingOn = value;
     setState(() => _isRecordingEnabled = value);
     if (value) {

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/database_service.dart';
+import '../constants/store_config.dart';
+import '../huawei/privacy_policy_screen.dart';
 import '../theme.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
@@ -122,6 +124,14 @@ class _CourseScreenState extends State<CourseScreen> {
                       backgroundColor: AppTheme.volt,
                       labelStyle: const TextStyle(
                           color: AppTheme.ink, fontWeight: FontWeight.bold),
+                    ),
+                  // 華為（中国本土）版だけ: いつでもプライバシーポリシーを読めるように
+                  if (kHuaweiBuild)
+                    TextButton.icon(
+                      onPressed: () => PrivacyPolicyScreen.open(context),
+                      icon: const Icon(Icons.privacy_tip_outlined, size: 18),
+                      label: Text(l.privacyPolicy,
+                          style: const TextStyle(fontSize: 13)),
                     ),
                 ],
               ),

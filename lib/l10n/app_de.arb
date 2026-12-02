@@ -138,5 +138,18 @@
   "shareText": "Text",
   "cardPersonalBest": "Neue Bestzeit!",
   "cardShareButton": "Dieses Bild teilen",
-  "cardFooter": "Im App Store erhältlich"
+  "cardFooter": "Im App Store erhältlich",
+  "privacyPolicy": "Datenschutzerklärung",
+  "consentTitle": "Hinweis zum Datenschutz",
+  "consentBody": "Danke, dass du diese App nutzt!\nDiese App verbindet sich nie mit dem Internet und sammelt oder sendet keine persönlichen Daten. Name und Zeiten deines Kindes werden nur auf deinem Handy gespeichert. Kamera und Mikrofon werden nur verwendet, wenn du die Aufnahme einschaltest.\nBitte lies die Datenschutzerklärung für Details. Mit „Zustimmen“ bestätigst du, dass du sie gelesen hast und ihr zustimmst.",
+  "consentReadPolicy": "Datenschutzerklärung lesen",
+  "consentAgree": "Zustimmen",
+  "consentDisagree": "Ablehnen",
+  "consentDeclinedBody": "Ohne Zustimmung zur Datenschutzerklärung kann die App nicht genutzt werden.",
+  "consentViewAgain": "Erneut ansehen",
+  "consentExit": "App beenden",
+  "cameraNoticeTitle": "Kamera und Mikrofon",
+  "cameraNoticeBody": "Für die Aufnahme werden Kamera und Mikrofon verwendet, um Bild und Ton jeder Fahrt aufzuzeichnen.\nVideos werden nur in der Fotogalerie deines Handys gespeichert und nie hochgeladen.\nAnschließend fragt dein Handy nach der Erlaubnis für Kamera, Mikrofon und Fotos.",
+  "cameraNoticeContinue": "Weiter",
+  "cameraNoticeLater": "Jetzt nicht"
 }

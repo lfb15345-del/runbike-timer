@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import '../services/database_service.dart';
+import '../constants/store_config.dart';
 import '../theme.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/share_card.dart';
@@ -247,7 +248,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
 
     // 最後にハッシュタグとApp Storeのリンク（見た人がアプリを探せるように）
     buffer.writeln();
-    buffer.write(l.shareFooter);
+    buffer.write(shareFooterFor(l));
 
     // OS標準のシェア画面（LINE・メッセージ・SNSなど）。使えないときはコピーにする
     final box = context.findRenderObject() as RenderBox?;

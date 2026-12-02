@@ -473,4 +473,45 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get cardFooter => 'App Store で配信中';
+
+  @override
+  String get privacyPolicy => 'プライバシーポリシー';
+
+  @override
+  String get consentTitle => '個人情報の取り扱いについて';
+
+  @override
+  String get consentBody =>
+      'ご利用ありがとうございます。\nこのアプリはインターネットに一切つながず、個人情報を集めたり送ったりしません。お子さまの名前とタイムは、お使いのスマホの中だけに保存されます。カメラとマイクは、録画をオンにしたときだけ使います。\nくわしくはプライバシーポリシーをお読みください。「同意する」を押すと、読んで同意したものとします。';
+
+  @override
+  String get consentReadPolicy => 'プライバシーポリシーを読む';
+
+  @override
+  String get consentAgree => '同意する';
+
+  @override
+  String get consentDisagree => '同意しない';
+
+  @override
+  String get consentDeclinedBody => 'プライバシーポリシーに同意いただけない場合、このアプリは使えません。';
+
+  @override
+  String get consentViewAgain => 'もう一度見る';
+
+  @override
+  String get consentExit => 'アプリを終了';
+
+  @override
+  String get cameraNoticeTitle => 'カメラとマイクの利用';
+
+  @override
+  String get cameraNoticeBody =>
+      '録画では、お子さまが走るたびに映像と音を残すため、カメラとマイクを使います。\n動画はスマホの写真（アルバム）にだけ保存され、外に送られることはありません。\nこのあと、カメラ・マイク・写真の許可を求める画面が出ます。';
+
+  @override
+  String get cameraNoticeContinue => '続ける';
+
+  @override
+  String get cameraNoticeLater => '今は録画しない';
 }
