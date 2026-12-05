@@ -11,6 +11,7 @@ import '../services/review_prompter.dart';
 import '../services/web_camera_service.dart';
 import '../services/video_saver.dart';
 import '../huawei/camera_notice.dart';
+import '../china_direct/unlock_dialog.dart';
 import '../widgets/bt_offset_control.dart';
 import '../widgets/camera_wipe.dart';
 import '../widgets/select_pill.dart';
@@ -359,6 +360,9 @@ class _MeasureScreenState extends State<MeasureScreen>
       _showMessage(l.practiceRunningStopFirst);
       return;
     }
+    // 中国直接配布版のみ: 無料体験回数の確認（10回超えで解除コード入力）
+    if (!await ensureCanStartRun(context)) return;
+    if (!mounted) return;
     final generation = ++_startGeneration;
 
     // 実際に鳴らす音（BMXは毎回ランダムに待ち時間の違う音を選ぶ）
@@ -961,6 +965,9 @@ class _MeasureScreenState extends State<MeasureScreen>
         // --- Bluetooth遅延補正 ---
         Center(child: BtOffsetControl(onChanged: () => setState(() {}))),
         const SizedBox(height: 12),
+
+        // --- 中国直接配布版のみ: 無料体験の残り回数と解除コード入力 ---
+        const TrialStatusBanner(),
 
         // --- スタートボタン ---
         _bigButton(

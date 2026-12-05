@@ -1,4 +1,4 @@
-﻿name: runbike_app
+name: runbike_app
 description: "ランバイク練習・タイム計測アプリ"
 publish_to: 'none'
 version: 1.2.7+28
@@ -27,6 +27,9 @@ dependencies:
   shared_preferences: ^2.5.6
   # 記録をLINE・Instagramなどにシェアする（OS標準のシェア画面）
   share_plus: ^13.0.0  # 12系は win32 を古くして wakelock_plus のビルドが壊れるため13系
+  # 中国直接配布APK向け: オフライン解除コードの署名検証と購入ページを開くために使用
+  crypto: ^3.0.6
+  url_launcher: ^6.3.0
 
 dev_dependencies:
   flutter_test:

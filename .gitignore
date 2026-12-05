@@ -48,6 +48,7 @@ app.*.map.json
 android/key.properties
 *.jks
 *.keystore
+china_direct_secret.env
 
 # 動作チェック用の一時ファイル
 check_result.txt

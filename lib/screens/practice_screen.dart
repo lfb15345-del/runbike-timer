@@ -9,6 +9,7 @@ import '../services/app_settings.dart';
 import '../services/background_keeper.dart';
 import '../services/practice_recorder.dart';
 import '../huawei/camera_notice.dart';
+import '../china_direct/unlock_dialog.dart';
 import '../widgets/bt_offset_control.dart';
 import '../widgets/camera_wipe.dart';
 import '../widgets/select_pill.dart';
@@ -245,6 +246,9 @@ class _PracticeScreenState extends State<PracticeScreen>
       ));
       return;
     }
+    // 中国直接配布版のみ: 無料体験回数の確認（10回超えで解除コード入力）
+    if (!await ensureCanStartRun(context)) return;
+    if (!mounted) return;
     final generation = ++_startGeneration;
 
     // スタート音のオフセット + BT補正 後にGO!
@@ -743,11 +747,17 @@ class _PracticeScreenState extends State<PracticeScreen>
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-          child: _bigButton(
-            label: 'START',
-            background: AppTheme.ink,
-            foreground: AppTheme.volt,
-            onTap: _onStart,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const TrialStatusBanner(),
+              _bigButton(
+                label: 'START',
+                background: AppTheme.ink,
+                foreground: AppTheme.volt,
+                onTap: _onStart,
+              ),
+            ],
           ),
         ),
       ],

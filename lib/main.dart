@@ -15,6 +15,7 @@ import 'services/app_settings.dart';
 import 'services/background_keeper.dart';
 import 'services/web_camera_service.dart';
 import 'constants/store_config.dart';
+import 'china_direct/trial_manager.dart';
 import 'huawei/consent_gate.dart';
 import 'theme.dart';
 import 'l10n/app_language.dart';
@@ -26,6 +27,7 @@ void main() async {
   // 端末の言語から表示言語を決める（日本語・英語・中国語の繁体字と簡体字・タイ語・韓国語・ドイツ語）
   AppLanguage.current = AppLanguage.resolve(PlatformDispatcher.instance.locales);
   await DatabaseService.init();
+  await TrialManager.init();
   // 音の基本設定（ほかのアプリの音と共存・裏に回っても鳴らせる）
   await BackgroundKeeper.init();
   runApp(const RunbikeApp());
