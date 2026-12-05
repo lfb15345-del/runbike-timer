@@ -58,6 +58,7 @@ class _MeasureScreenState extends State<MeasureScreen>
   Timer? _timer;
   DateTime? _measureStartTime;
   int _elapsedMs = 0;
+  bool _bgmStarted = false; // この計測で走行中BGMを鳴らし始めたか
 
   // スタートの世代番号（連打や「中止→即再スタート」で古い処理が生き残るのを防ぐ）
   int _startGeneration = 0;
@@ -414,17 +415,29 @@ class _MeasureScreenState extends State<MeasureScreen>
       _elapsedMs = 0;
     });
 
-    // 計測中BGM: 選択されていればGO!と同時にループ再生
-    if (_selectedBgm.filename != null) {
-      SoundService.startMeasureBgm(_selectedBgm.filename!);
+    final bgmFilename = _selectedBgm.filename;
+    final bgmDelayMs = sound.bgmDelayMs;
+    _bgmStarted = false;
+
+    // 計測中BGM: サイレント（スタート音なし）のときだけGO!と同時に開始。
+    // スタート音があるときは、最後の一音（「ポーン」/「ピーー」）の余韻が
+    // 終わってから鳴らし始める（Bluetoothスピーカー等で音が重なって聞き取りにくくなるのを防ぐ）
+    if (bgmFilename != null && bgmDelayMs <= 0) {
+      _bgmStarted = true;
+      SoundService.startMeasureBgm(bgmFilename);
     }
 
     _timer?.cancel(); // 古いタイマーが残っていたら止める（表示ずれ防止）
     _timer = Timer.periodic(const Duration(milliseconds: 10), (_) {
       if (_measureStartTime != null) {
+        final elapsed =
+            DateTime.now().difference(_measureStartTime!).inMilliseconds;
+        if (!_bgmStarted && bgmFilename != null && elapsed >= bgmDelayMs) {
+          _bgmStarted = true;
+          SoundService.startMeasureBgm(bgmFilename);
+        }
         setState(() {
-          _elapsedMs =
-              DateTime.now().difference(_measureStartTime!).inMilliseconds;
+          _elapsedMs = elapsed;
         });
       }
     });
@@ -469,6 +482,7 @@ class _MeasureScreenState extends State<MeasureScreen>
       MeasureScreen.isRunning = false;
       _elapsedMs = 0;
       _measureStartTime = null;
+      _bgmStarted = false;
       _isVideoRecording = false;
       _teamFinished.clear();
     });
@@ -498,6 +512,7 @@ class _MeasureScreenState extends State<MeasureScreen>
       _state = TimerState.waiting;
       MeasureScreen.isRunning = false;
       _measureStartTime = null;
+      _bgmStarted = false;
     });
 
     if (_currentChildId == null) {

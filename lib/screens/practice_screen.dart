@@ -72,8 +72,8 @@ class _PracticeScreenState extends State<PracticeScreen>
   //   予約だけが先に進んでしまい、音とタイマーがずれていた）
 
   /// 走り出してからBGMを鳴らし始めるまでの待ち時間
-  /// （スタート音の余韻が消えるのを待つ）
-  static const int _bgmDelayMs = 2000;
+  /// （スタート音の最後の一音の余韻が消えるのを待つ。定義は SoundConfig に一元化）
+  static int get _bgmDelayMs => _startSound.bgmDelayMs;
 
   /// この走行区間でBGMを鳴らし始めたか
   bool _bgmStarted = false;

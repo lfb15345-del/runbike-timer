@@ -44,9 +44,13 @@ class SoundService {
     }
   }
 
-  // スタート音の「再生の世代番号」。再生準備中に停止された古い再生が
-  // あとから鳴り出すのを防ぐ
+  // スタート音・BGMそれぞれの「再生の世代番号」。
+  // 再生準備中に停止された古い再生があとから鳴り出すのを防ぐ
   static int _startSoundToken = 0;
+  static int _bgmToken = 0;
+
+  // BGMの音量（Web版の volume=0.7 と揃え、スタート音やホイッスルより控えめにする）
+  static const double _bgmVolume = 0.7;
 
   /// スタート音（3,2,1,GO!）を再生。サイレントの場合は何もしない
   /// [fromMs] を指定すると、音声ファイルの途中（先頭から何ミリ秒の位置）から鳴らす
@@ -131,14 +135,28 @@ class SoundService {
     }
   }
 
+  /// ネイティブ版: メトロノームを止めてからBGMをループ再生
+  /// （準備中の停止と競合しないよう世代番号で保護）
+  static void _playBgmLoop(String assetPath) {
+    _metronomeTimer?.cancel();
+    _metronomeTimer = null;
+    _tickPlayer.stop();
+    final token = ++_bgmToken;
+    _bgmPlayer.stop().then((_) async {
+      if (token != _bgmToken) return;
+      await _bgmPlayer.setReleaseMode(ReleaseMode.loop);
+      if (token != _bgmToken) return;
+      await _bgmPlayer.play(AssetSource(assetPath), volume: _bgmVolume);
+    });
+  }
+
   /// アップテンポBGMを開始
   static void startUpbeat() {
-    stopBgm();
     if (kIsWeb) {
+      stopBgm();
       WebAudioService.startUpbeat();
     } else {
-      _bgmPlayer.setReleaseMode(ReleaseMode.loop);
-      _bgmPlayer.play(AssetSource(_upbeatAsset));
+      _playBgmLoop(_upbeatAsset);
     }
   }
 
@@ -149,6 +167,7 @@ class SoundService {
       WebAudioService.stopUpbeat();
       WebAudioService.stopBgmLoop();
     } else {
+      _bgmToken++;
       _metronomeTimer?.cancel();
       _metronomeTimer = null;
       _bgmPlayer.stop();
@@ -162,6 +181,7 @@ class SoundService {
       WebAudioService.stopMetronome();
       WebAudioService.stopUpbeat(); // pause扱い（再生位置は保持される）
     } else {
+      _bgmToken++;
       _metronomeTimer?.cancel();
       _metronomeTimer = null;
       _tickPlayer.stop();
@@ -174,19 +194,22 @@ class SoundService {
     if (kIsWeb) {
       WebAudioService.resumeUpbeat();
     } else {
-      _bgmPlayer.resume();
+      if (_bgmPlayer.state == PlayerState.paused) {
+        _bgmPlayer.resume();
+      } else {
+        startUpbeat();
+      }
     }
   }
 
   /// 計測中BGMをループ再生（走行の疾走感演出用）
   /// [filename] は assets/sounds/ 直下のファイル名（例: 'upbeat.mp3'）
   static void startMeasureBgm(String filename) {
-    stopBgm();
     if (kIsWeb) {
+      stopBgm();
       WebAudioService.startBgmLoop(filename);
     } else {
-      _bgmPlayer.setReleaseMode(ReleaseMode.loop);
-      _bgmPlayer.play(AssetSource('sounds/$filename'));
+      _playBgmLoop('sounds/$filename');
     }
   }
 
@@ -198,6 +221,7 @@ class SoundService {
       _metronomeTimer?.cancel();
       _metronomeTimer = null;
       _startSoundToken++;
+      _bgmToken++;
       _startPlayer.stop();
       _whistlePlayer.stop();
       _bgmPlayer.stop();

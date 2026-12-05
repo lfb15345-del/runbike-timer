@@ -7,12 +7,14 @@ class StartSound {
   final String label; // 画面に表示する名前
   final String? assetPath; // null = サイレント（音なし）
   final int offsetMs; // 音声再生開始からGO!までの時間
+  final int bgmDelayMs; // GO!から走行中BGMを鳴らし始めるまでの待ち時間（最後の一音と重ならないようにする）
 
   const StartSound({
     required this.key,
     required this.label,
     this.assetPath,
     required this.offsetMs,
+    this.bgmDelayMs = 0,
   });
 
   /// Web版（Web Audio API）用のファイル名（例: start02.mp3）
@@ -26,24 +28,29 @@ class SoundConfig {
     label: 'サイレント',
     assetPath: null,
     offsetMs: 0,
+    bgmDelayMs: 0,
   );
   static const basic = StartSound(
     key: 'basic',
     label: '基本',
     assetPath: 'sounds/start02.mp3',
     offsetMs: 10600,
+    // GO!の「ポーン」は約1.95秒続く。余韻と再生のわずかなずれを見込んで2.2秒待つ
+    bgmDelayMs: 2200,
   );
   static const finalRace = StartSound(
     key: 'final',
     label: '決勝',
     assetPath: 'sounds/start01.mp3',
     offsetMs: 15500,
+    bgmDelayMs: 2200,
   );
   static const semiFinal = StartSound(
     key: 'semi',
     label: '準決勝',
     assetPath: 'sounds/start03.mp3',
     offsetMs: 20050,
+    bgmDelayMs: 2200,
   );
 
   /// BMX式ランダムスタート（UCIルールのゲート合図: ピッ・ピッ・ピッ・ピーー）
@@ -54,17 +61,19 @@ class SoundConfig {
     label: 'BMX',
     assetPath: 'sounds/bmx_1.wav',
     offsetMs: 5084,
+    // BMXの長音（2.25秒）＋反響（約2.5秒まで）が終わってからBGMを始める
+    bgmDelayMs: 2700,
   );
 
   /// BMXの音の種類（ファイル名と、再生開始から「ピーー」が鳴り始めるまでの時間）
   /// 待ち時間: 1.5秒 + ランダム0.1〜2.7秒（UCIルール）→ ピッ(0) ピッ(120) ピッ(240) ピーー(360ms〜2.25秒)
   static const bmxVariants = [
-    StartSound(key: 'bmx', label: 'BMX', assetPath: 'sounds/bmx_1.wav', offsetMs: 5084),
-    StartSound(key: 'bmx', label: 'BMX', assetPath: 'sounds/bmx_2.wav', offsetMs: 5584),
-    StartSound(key: 'bmx', label: 'BMX', assetPath: 'sounds/bmx_3.wav', offsetMs: 6084),
-    StartSound(key: 'bmx', label: 'BMX', assetPath: 'sounds/bmx_4.wav', offsetMs: 6584),
-    StartSound(key: 'bmx', label: 'BMX', assetPath: 'sounds/bmx_5.wav', offsetMs: 7184),
-    StartSound(key: 'bmx', label: 'BMX', assetPath: 'sounds/bmx_6.wav', offsetMs: 7684),
+    StartSound(key: 'bmx', label: 'BMX', assetPath: 'sounds/bmx_1.wav', offsetMs: 5084, bgmDelayMs: 2700),
+    StartSound(key: 'bmx', label: 'BMX', assetPath: 'sounds/bmx_2.wav', offsetMs: 5584, bgmDelayMs: 2700),
+    StartSound(key: 'bmx', label: 'BMX', assetPath: 'sounds/bmx_3.wav', offsetMs: 6084, bgmDelayMs: 2700),
+    StartSound(key: 'bmx', label: 'BMX', assetPath: 'sounds/bmx_4.wav', offsetMs: 6584, bgmDelayMs: 2700),
+    StartSound(key: 'bmx', label: 'BMX', assetPath: 'sounds/bmx_5.wav', offsetMs: 7184, bgmDelayMs: 2700),
+    StartSound(key: 'bmx', label: 'BMX', assetPath: 'sounds/bmx_6.wav', offsetMs: 7684, bgmDelayMs: 2700),
   ];
 
   static final Random _random = Random();
