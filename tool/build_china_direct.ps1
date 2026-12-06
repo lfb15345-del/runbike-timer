@@ -1,4 +1,4 @@
-# 中国本土向けの直接配布APK（10回無料体験＋オフライン解除コード付き）を作る
+﻿# 中国本土向けの直接配布APK（10回無料体験＋オフライン解除コード付き）を作る
 # 使い方（PowerShell）:
 #   powershell -ExecutionPolicy Bypass -File tool\build_china_direct.ps1
 #   powershell -ExecutionPolicy Bypass -File tool\build_china_direct.ps1 -FromWorkingTree
@@ -8,7 +8,19 @@
 #     UNLOCK_SECRET=あなたの32文字以上の秘密鍵
 #     CHECKOUT_URL=https://runbike-china-checkout.あなたのID.workers.dev
 
-param([switch]$FromWorkingTree)
+#   中国で開けるURLにして、今どきのスマホ（arm64）用だけの軽いAPKを作る例:
+#   powershell -ExecutionPolicy Bypass -File tool\build_china_direct.ps1 -FromWorkingTree `
+#     -OverrideCheckoutUrl https://runbike.hrv-research.com -TargetPlatform android-arm64
+
+param(
+    [switch]$FromWorkingTree,
+    # 購入ボタンで開くURLを env の CHECKOUT_URL から差し替える（workers.dev は中国本土で開けないため）
+    # ※PowerShellの変数は大文字小文字を区別しないので、下の $checkoutUrl と別の名前にしてある
+    [string]$OverrideCheckoutUrl = '',
+    # 'android-arm64' を指定すると、そのスマホ用だけの軽いAPKになる（空なら全部入り）
+    [ValidateSet('', 'android-arm64', 'android-arm', 'android-x64')]
+    [string]$TargetPlatform = ''
+)
 
 $ErrorActionPreference = 'Stop'
 $srcDir     = 'C:\Users\jien0\Documents\ランバイク\runbike_app'
@@ -32,6 +44,10 @@ foreach ($line in Get-Content $secretFile -Encoding UTF8) {
 if ([string]::IsNullOrWhiteSpace($unlockSecret)) {
     throw 'china_direct_secret.env に UNLOCK_SECRET が設定されていません'
 }
+if (-not [string]::IsNullOrWhiteSpace($OverrideCheckoutUrl)) {
+    $checkoutUrl = $OverrideCheckoutUrl.Trim()
+}
+Write-Output "購入ボタンで開くURL: $checkoutUrl"
 
 $env:ANDROID_HOME = 'C:\rb_sdk'
 $env:ANDROID_SDK_ROOT = 'C:\rb_sdk'
@@ -52,6 +68,12 @@ if ($FromWorkingTree) {
     }
     Copy-Item "$srcDir\pubspec.yaml" "$buildDir\pubspec.yaml" -Force
     Copy-Item "$srcDir\l10n.yaml" "$buildDir\l10n.yaml" -Force
+    # arm64だけの軽い版の設定（rb-only-arm64）が入っている
+    Copy-Item "$srcDir\android\app\build.gradle.kts" "$buildDir\android\app\build.gradle.kts" -Force
+}
+if ($TargetPlatform -eq 'android-arm64' -and
+    -not (Select-String -Path "$buildDir\android\app\build.gradle.kts" -Pattern 'rb-only-arm64' -Quiet)) {
+    throw 'android\app\build.gradle.kts に rb-only-arm64 の設定がありません（-FromWorkingTree を付けるか、設定をコミットしてください）'
 }
 
 $wanted = (Select-String -Path pubspec.yaml -Pattern '^version:\s*([0-9.]+)\+(\d+)').Matches[0]
@@ -67,10 +89,17 @@ $keyProps = Join-Path $buildDir 'android\key.properties'
 
 try {
     flutter clean | Out-Null
-    flutter build apk --release `
-        --dart-define=STORE=china_direct `
-        "--dart-define=UNLOCK_SECRET=$unlockSecret" `
+    $buildArgs = @(
+        'build', 'apk', '--release',
+        '--dart-define=STORE=china_direct',
+        "--dart-define=UNLOCK_SECRET=$unlockSecret",
         "--dart-define=CHECKOUT_URL=$checkoutUrl"
+    )
+    # --split-per-abi は versionCode を書き換えてしまう（後の更新で入れ直せなくなる）ので使わない
+    if ($TargetPlatform -ne '') { $buildArgs += @('--target-platform', $TargetPlatform) }
+    # ほかのCPU用の部品を外す（入れたままだと古い32ビットのスマホに入ってしまい、起動時に落ちる）
+    if ($TargetPlatform -eq 'android-arm64') { $buildArgs += @('-P', 'rb-only-arm64=true') }
+    flutter @buildArgs
     if ($LASTEXITCODE -ne 0) { throw 'APKのビルドに失敗しました' }
 }
 finally {
@@ -79,6 +108,7 @@ finally {
 
 $apk = Join-Path $buildDir 'build\app\outputs\flutter-apk\app-release.apk'
 New-Item -ItemType Directory -Force $outDir | Out-Null
-$outApk = Join-Path $outDir "平衡车计时器_v${versionName}_china.apk"
+$suffix = if ($TargetPlatform -ne '') { '_' + ($TargetPlatform -replace '^android-', '') } else { '' }
+$outApk = Join-Path $outDir "平衡车计时器_v${versionName}_china${suffix}.apk"
 Copy-Item $apk $outApk -Force
 Write-Output ("出力完了: {0} ({1:N1} MB)" -f $outApk, ((Get-Item $outApk).Length / 1MB))

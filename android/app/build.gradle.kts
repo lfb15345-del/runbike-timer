@@ -58,6 +58,19 @@ android {
             }
         }
     }
+
+    // 中国直接配布の軽い版（今どきのスマホ＝arm64 だけ）を作るときは、ほかのCPU用の部品を入れない。
+    // Flutter は --target-platform android-arm64 を付けても、プラグインの小さな部品を全CPU分入れてしまう。
+    // そのままだと古い32ビットのスマホにも「入って」しまい、起動した瞬間に落ちるため。
+    // 使い方: flutter build apk --target-platform android-arm64 -P rb-only-arm64=true
+    // （ふつうのビルド・Google Play 用・華為用はこの指定をしないので、何も変わらない）
+    if (project.findProperty("rb-only-arm64")?.toString() == "true") {
+        packaging {
+            jniLibs {
+                excludes += setOf("**/armeabi-v7a/**", "**/x86_64/**", "**/x86/**")
+            }
+        }
+    }
 }
 
 flutter {
