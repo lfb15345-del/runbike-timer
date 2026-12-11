@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../constants/sound_config.dart';
 import '../services/custom_sound_store.dart';
 import '../services/sound_service.dart';
@@ -65,6 +66,10 @@ class _PracticeScreenState extends State<PracticeScreen>
   int _currentRound = 1;
   int _remainingMs = 0;
   Timer? _timer;
+
+  // --- 数字の出し方（カウントダウン = 残り時間 / カウントアップ = 経過時間）。前回の選択を覚える ---
+  static const _keyCountUp = 'practice_count_up';
+  bool _isCountUp = false;
 
   // --- スタート音（最初は「基本」。「自分の音」も選べる。定義は SoundConfig に一元化） ---
   StartSound _selectedSound = SoundConfig.basic;
@@ -130,6 +135,21 @@ class _PracticeScreenState extends State<PracticeScreen>
     CustomSoundStore.load().then((_) {
       if (mounted) setState(() {});
     });
+    _loadCountUp();
+  }
+
+  /// カウントアップ／カウントダウンの前回の選択を読み込む
+  Future<void> _loadCountUp() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() => _isCountUp = prefs.getBool(_keyCountUp) ?? false);
+  }
+
+  /// カウントアップ／カウントダウンを切り替えて覚えておく
+  void _setCountUp(bool value) {
+    setState(() => _isCountUp = value);
+    SharedPreferences.getInstance()
+        .then((prefs) => prefs.setBool(_keyCountUp, value));
   }
 
   @override
@@ -681,6 +701,20 @@ class _PracticeScreenState extends State<PracticeScreen>
                 _buildPlanStrip(),
                 const SizedBox(height: 14),
 
+                // 数字の出し方（計測タブと同じ切り替え）
+                SegmentedPills(
+                  compact: true,
+                  options: [
+                    SegmentOption('up', l.timerCountUp,
+                        icon: Icons.arrow_upward),
+                    SegmentOption('down', l.timerCountDown,
+                        icon: Icons.arrow_downward),
+                  ],
+                  selectedKey: _isCountUp ? 'up' : 'down',
+                  onChanged: (key) => _setCountUp(key == 'up'),
+                ),
+                const SizedBox(height: 14),
+
                 // スタート音（「自分の音」も選べる。BMXは待ち時間が毎回変わるので練習では使わない）
                 Text(l.startSound,
                     style: const TextStyle(
@@ -989,7 +1023,12 @@ class _PracticeScreenState extends State<PracticeScreen>
 
     final showDigits =
         _phase == PracticePhase.sprint || _phase == PracticePhase.rest;
-    final digitText = _formatRemaining(_remainingMs);
+    // カウントアップのときは、この区間（走る／休む）が始まってからの経過時間
+    final phaseMs =
+        (_phase == PracticePhase.sprint ? _sprintSec : _restSec) * 1000;
+    final digitText = _isCountUp
+        ? _formatRemaining(math.max(phaseMs - _remainingMs, 0))
+        : _formatRemaining(_remainingMs);
     // 数字の桁数が変わっても全体の大きさが変わらないよう、最低「00.0」の幅を確保する
     const digitSize = 220.0;
     final digitCount = math.max(digitText.length - 1, 3);
