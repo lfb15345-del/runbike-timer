@@ -1107,13 +1107,12 @@ class _MeasureScreenState extends State<MeasureScreen>
     );
   }
 
-  /// カウントダウンのときの中央: 「−  1:00  ＋」と、よく使う長さのボタンと説明
-  /// （小さいスマホで場所が足りないときは、説明 → よく使う長さのボタンの順に出さない）
+  /// カウントダウンのときの中央: 「−  1:00  ＋」と、よく使う長さのボタン
+  /// （説明文は出さない。見れば分かるので。小さいスマホで場所が足りないときはボタンも出さない）
   Widget _buildCountdownLength() {
     void onChanged(int sec) => _setCountdown(seconds: sec);
     return LayoutBuilder(builder: (context, box) {
       final showPresets = box.maxHeight >= 140;
-      final showHint = box.maxHeight >= 200;
       return Column(
         children: [
           Expanded(
@@ -1143,19 +1142,8 @@ class _MeasureScreenState extends State<MeasureScreen>
           ),
           if (showPresets) ...[
             CountdownPresets(seconds: _countdownSec, onChanged: onChanged),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
           ],
-          if (showHint) ...[
-            Text(
-              l.countdownHint,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 12, color: AppTheme.muted),
-            ),
-            const SizedBox(height: 8),
-          ],
-          if (showPresets && !showHint) const SizedBox(height: 4),
         ],
       );
     });

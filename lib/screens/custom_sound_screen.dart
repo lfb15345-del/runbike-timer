@@ -83,6 +83,7 @@ class _CustomSoundScreenState extends State<CustomSoundScreen> {
       CustomSoundStore.discard(_filePath!);
     }
     // よく使われている大会のスタート音なら、合図の位置を自動で合わせる
+    // （合わせたことは「合図の位置 ○秒」の表示で分かるので、お知らせは出さない）
     final knownGoMs = CustomSoundStore.knownGoMsFor(picked.durationMs);
     setState(() {
       _filePath = picked.filePath;
@@ -91,12 +92,6 @@ class _CustomSoundScreenState extends State<CustomSoundScreen> {
       _goMs = knownGoMs; // 分からなければ null（「今！」で合わせ直す）
       _isNewFile = true;
     });
-    if (knownGoMs != null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(l.customSoundAutoFit),
-        duration: const Duration(seconds: 5),
-      ));
-    }
   }
 
   /// 音を頭から鳴らし、再生位置を見張る
