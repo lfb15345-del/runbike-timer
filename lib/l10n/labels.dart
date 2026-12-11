@@ -18,6 +18,8 @@ class Labels {
         return l.soundSemi;
       case 'bmx':
         return 'BMX';
+      case 'custom':
+        return l.soundCustom;
       default:
         return key;
     }

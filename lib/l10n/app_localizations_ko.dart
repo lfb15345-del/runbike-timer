@@ -514,4 +514,94 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get cameraNoticeLater => '지금은 녹화 안 함';
+
+  @override
+  String get rateOnAppStore => '★ App Store에서 평가하기';
+
+  @override
+  String get soundCustom => '내 소리';
+
+  @override
+  String get customSoundTitle => '내 출발 소리';
+
+  @override
+  String get customSoundIntro =>
+      '대회에서 쓰는 소리 등 가지고 있는 음원 파일을 출발 소리로 쓸 수 있어요. 마지막 신호(「삐-」 등)의 위치를 맞추면 그 순간부터 0초로 시간이 시작돼요.';
+
+  @override
+  String get customSoundStep1 => '① 음원 파일 고르기';
+
+  @override
+  String get customSoundPick => '파일 고르기';
+
+  @override
+  String get customSoundRepick => '다른 파일로 바꾸기';
+
+  @override
+  String get customSoundStep2 => '② 신호 위치 맞추기';
+
+  @override
+  String get customSoundStep2Help =>
+      '「재생」을 누르고, 마지막 신호가 울리는 순간 「지금!」을 눌러 주세요. 몇 번이든 다시 해도 괜찮아요.';
+
+  @override
+  String get customSoundPlay => '재생';
+
+  @override
+  String get customSoundStop => '정지';
+
+  @override
+  String get customSoundTapNow => '지금!';
+
+  @override
+  String customSoundGoAt(String seconds) {
+    return '신호 위치 $seconds초';
+  }
+
+  @override
+  String get customSoundNotSet => '아직 맞추지 않았어요';
+
+  @override
+  String get customSoundStep3 => '③ 확인하기';
+
+  @override
+  String get customSoundTestHelp =>
+      '「확인」을 누르면 소리가 나고, 신호 순간에 화면이 번쩍여요. 어긋나면 −/+ 로 고쳐 주세요.';
+
+  @override
+  String get customSoundTest => '확인';
+
+  @override
+  String get customSoundSave => '저장';
+
+  @override
+  String get customSoundUnreadable => '이 파일은 읽을 수 없어요. 다른 파일을 골라 주세요.';
+
+  @override
+  String get customSoundPrivacy => '음원 파일은 이 휴대폰 안에만 저장되고, 밖으로 보내지지 않아요.';
+
+  @override
+  String get customSoundChange => '변경';
+
+  @override
+  String get timerCountUp => '카운트업';
+
+  @override
+  String get timerCountDown => '카운트다운';
+
+  @override
+  String countdownSeconds(int seconds) {
+    return '$seconds초';
+  }
+
+  @override
+  String get countdownHint =>
+      'GO 순간부터 세기 시작해 마지막 3초에 삐 소리, 0이 되면 종료 신호가 울립니다. 기록은 남지 않습니다.';
+
+  @override
+  String get countdownDone => '시간 끝! 수고했어요';
+
+  @override
+  String get customSoundAutoFit =>
+      '자주 쓰이는 대회 스타트 소리와 길이가 같아서 신호 위치를 자동으로 맞췄습니다. \'확인\'으로 들어 보고 저장하세요.';
 }

@@ -518,4 +518,95 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get cameraNoticeLater => 'ยังไม่บันทึก';
+
+  @override
+  String get rateOnAppStore => '★ ให้คะแนนใน App Store';
+
+  @override
+  String get soundCustom => 'เสียงของฉัน';
+
+  @override
+  String get customSoundTitle => 'เสียงปล่อยตัวของฉัน';
+
+  @override
+  String get customSoundIntro =>
+      'ใช้ไฟล์เสียงของคุณเอง เช่น เสียงที่ใช้ในการแข่งขัน เป็นเสียงปล่อยตัวได้ ตั้งตำแหน่งสัญญาณสุดท้าย (เช่น เสียง \"ปี๊ด\") แล้วเวลาจะเริ่มจาก 0 วินาทีตรงจังหวะนั้น';
+
+  @override
+  String get customSoundStep1 => '① เลือกไฟล์เสียง';
+
+  @override
+  String get customSoundPick => 'เลือกไฟล์';
+
+  @override
+  String get customSoundRepick => 'เลือกไฟล์อื่น';
+
+  @override
+  String get customSoundStep2 => '② ตั้งตำแหน่งสัญญาณ';
+
+  @override
+  String get customSoundStep2Help =>
+      'กด \"เล่น\" แล้วกด \"ตอนนี้!\" ทันทีที่สัญญาณสุดท้ายดังขึ้น ลองใหม่กี่ครั้งก็ได้';
+
+  @override
+  String get customSoundPlay => 'เล่น';
+
+  @override
+  String get customSoundStop => 'หยุด';
+
+  @override
+  String get customSoundTapNow => 'ตอนนี้!';
+
+  @override
+  String customSoundGoAt(String seconds) {
+    return 'สัญญาณที่ $seconds วินาที';
+  }
+
+  @override
+  String get customSoundNotSet => 'ยังไม่ได้ตั้ง';
+
+  @override
+  String get customSoundStep3 => '③ ตรวจสอบ';
+
+  @override
+  String get customSoundTestHelp =>
+      'กด \"ตรวจสอบ\" เพื่อเล่นเสียง หน้าจอจะกะพริบตอนสัญญาณดัง ถ้าไม่ตรงให้ปรับด้วย − / +';
+
+  @override
+  String get customSoundTest => 'ตรวจสอบ';
+
+  @override
+  String get customSoundSave => 'บันทึก';
+
+  @override
+  String get customSoundUnreadable => 'อ่านไฟล์นี้ไม่ได้ กรุณาเลือกไฟล์อื่น';
+
+  @override
+  String get customSoundPrivacy =>
+      'ไฟล์เสียงจะเก็บไว้ในโทรศัพท์เครื่องนี้เท่านั้น และไม่ถูกส่งออกไปภายนอก';
+
+  @override
+  String get customSoundChange => 'เปลี่ยน';
+
+  @override
+  String get timerCountUp => 'นับขึ้น';
+
+  @override
+  String get timerCountDown => 'นับถอยหลัง';
+
+  @override
+  String countdownSeconds(int seconds) {
+    return '$seconds วิ';
+  }
+
+  @override
+  String get countdownHint =>
+      'เริ่มนับตอน GO มีเสียงปี๊บใน 3 วินาทีสุดท้าย และส่งสัญญาณจบเมื่อถึง 0 ไม่บันทึกเป็นสถิติ';
+
+  @override
+  String get countdownDone => 'หมดเวลา! เก่งมาก';
+
+  @override
+  String get customSoundAutoFit =>
+      'ไฟล์นี้ยาวเท่ากับเสียงปล่อยตัวที่ใช้กันทั่วไปในการแข่งขัน จึงตั้งจุดสัญญาณให้อัตโนมัติแล้ว กด \"ตรวจสอบ\" เพื่อฟังแล้วบันทึก';
 }

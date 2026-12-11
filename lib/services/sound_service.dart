@@ -14,7 +14,9 @@ class SoundService {
   static final AudioPlayer _bgmPlayer = AudioPlayer();
   static final AudioPlayer _tickPlayer = AudioPlayer();
   static final AudioPlayer _refWhistlePlayer = AudioPlayer();
+  static final AudioPlayer _beepPlayer = AudioPlayer();
   static const String _refWhistleAsset = 'sounds/ref_whistle.wav';
+  static const String _beepAsset = 'sounds/beep.wav';
   static Timer? _metronomeTimer;
 
   static const String _whistleAsset = 'sounds/whistle.wav';
@@ -40,6 +42,7 @@ class SoundService {
       }
       try {
         await _whistlePlayer.setSource(AssetSource(_whistleAsset));
+        await _beepPlayer.setSource(AssetSource(_beepAsset));
       } catch (_) {}
     }
   }
@@ -56,17 +59,46 @@ class SoundService {
   /// [fromMs] を指定すると、音声ファイルの途中（先頭から何ミリ秒の位置）から鳴らす
   static void playStartSound(StartSound sound, {int fromMs = 0}) {
     final path = sound.assetPath;
-    if (path == null) return;
+    final filePath = sound.filePath;
+    if (path == null && filePath == null) return;
     if (kIsWeb) {
+      // Web版は「自分の音」に対応していない（アプリに入っている音だけ）
+      if (path == null) return;
       WebAudioService.playSoundBuffer(sound.webFilename!, fromMs: fromMs);
     } else {
       final token = ++_startSoundToken;
       final position = fromMs > 0 ? Duration(milliseconds: fromMs) : null;
+      // 「自分の音」はスマホの中のファイル、それ以外はアプリに入っている音
+      final Source source =
+          filePath != null ? DeviceFileSource(filePath) : AssetSource(path!);
       // 再生中でも鳴らし直せるよう、一度止めてから再生
       _startPlayer.stop().then((_) {
         if (token != _startSoundToken) return; // 準備中に止められていたら鳴らさない
-        _startPlayer.play(AssetSource(path), position: position);
+        _startPlayer.play(source, position: position);
       });
+    }
+  }
+
+  /// いま鳴っているスタート音の再生位置（ミリ秒）。
+  /// 「自分の音」の「ポーン」の位置合わせで、押した瞬間の位置を読むのに使う
+  static Future<int?> startSoundPositionMs() async {
+    if (kIsWeb) return null;
+    final position = await _startPlayer.getCurrentPosition();
+    return position?.inMilliseconds;
+  }
+
+  /// スマホの中の音のファイルの長さ（ミリ秒）。読めないファイルなら null
+  static Future<int?> fileDurationMs(String filePath) async {
+    if (kIsWeb) return null;
+    final player = AudioPlayer();
+    try {
+      await player.setSource(DeviceFileSource(filePath));
+      final duration = await player.getDuration();
+      return duration?.inMilliseconds;
+    } catch (_) {
+      return null;
+    } finally {
+      await player.dispose();
     }
   }
 
@@ -104,6 +136,16 @@ class SoundService {
       WebAudioService.playWhistle();
     } else {
       _whistlePlayer.play(AssetSource(_whistleAsset));
+    }
+  }
+
+  /// 短い「ピッ」（カウントダウンの残り3・2・1秒の合図）
+  /// BGMを止めても切れないよう、専用のプレイヤーで鳴らす
+  static void playBeep() {
+    if (kIsWeb) {
+      WebAudioService.playEffect('beep.wav');
+    } else {
+      _beepPlayer.play(AssetSource(_beepAsset));
     }
   }
 
@@ -226,6 +268,7 @@ class SoundService {
       _whistlePlayer.stop();
       _bgmPlayer.stop();
       _tickPlayer.stop();
+      _beepPlayer.stop();
     }
   }
 }

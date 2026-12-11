@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import '../services/database_service.dart';
+import '../services/review_prompter.dart';
 import '../constants/store_config.dart';
 import '../theme.dart';
 import '../l10n/app_localizations.dart';
@@ -520,6 +521,17 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                     ),
                   ],
                 ),
+
+                // App Store で評価する（iPhone の App Store 版だけ。押すとレビューの画面が開く）
+                if (ReviewPrompter.isAvailableHere)
+                  Center(
+                    child: TextButton(
+                      onPressed: ReviewPrompter.openWriteReview,
+                      child: Text(l.rateOnAppStore,
+                          style: const TextStyle(
+                              color: AppTheme.muted, fontSize: 13)),
+                    ),
+                  ),
               ],
 
               if (_selectedChildId == null && _children.isEmpty)

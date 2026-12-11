@@ -453,5 +453,71 @@
   "cameraNoticeContinue": "続ける",
   "@cameraNoticeContinue": {},
   "cameraNoticeLater": "今は録画しない",
-  "@cameraNoticeLater": {}
+  "@cameraNoticeLater": {},
+  "rateOnAppStore": "★ App Store で評価する",
+  "@rateOnAppStore": {},
+  "soundCustom": "自分の音",
+  "@soundCustom": {},
+  "customSoundTitle": "自分のスタート音",
+  "@customSoundTitle": {},
+  "customSoundIntro": "大会で使っている音など、お手持ちの音のファイルをスタート音にできます。最後の合図（「ポーン」など）の位置を合わせると、その瞬間からタイムが0秒で始まります。",
+  "@customSoundIntro": {},
+  "customSoundStep1": "① 音のファイルを選ぶ",
+  "@customSoundStep1": {},
+  "customSoundPick": "ファイルを選ぶ",
+  "@customSoundPick": {},
+  "customSoundRepick": "別のファイルにする",
+  "@customSoundRepick": {},
+  "customSoundStep2": "② 合図の位置を合わせる",
+  "@customSoundStep2": {},
+  "customSoundStep2Help": "「鳴らす」を押して、最後の合図が鳴った瞬間に「今！」を押してください。何回やり直しても大丈夫です。",
+  "@customSoundStep2Help": {},
+  "customSoundPlay": "鳴らす",
+  "@customSoundPlay": {},
+  "customSoundStop": "止める",
+  "@customSoundStop": {},
+  "customSoundTapNow": "今！",
+  "@customSoundTapNow": {},
+  "customSoundGoAt": "合図の位置 {seconds} 秒",
+  "@customSoundGoAt": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "customSoundNotSet": "まだ合わせていません",
+  "@customSoundNotSet": {},
+  "customSoundStep3": "③ 確かめる",
+  "@customSoundStep3": {},
+  "customSoundTestHelp": "「確かめる」を押すと音が鳴り、合図の瞬間に画面が光ります。ずれていたら −/＋ で直してください。",
+  "@customSoundTestHelp": {},
+  "customSoundTest": "確かめる",
+  "@customSoundTest": {},
+  "customSoundSave": "保存する",
+  "@customSoundSave": {},
+  "customSoundUnreadable": "このファイルは読み込めませんでした。別のファイルを選んでください。",
+  "@customSoundUnreadable": {},
+  "customSoundPrivacy": "音のファイルはこのスマホの中だけに保存され、外に送られることはありません。",
+  "@customSoundPrivacy": {},
+  "customSoundChange": "変更",
+  "@customSoundChange": {},
+  "timerCountUp": "カウントアップ",
+  "@timerCountUp": {},
+  "timerCountDown": "カウントダウン",
+  "@timerCountDown": {},
+  "countdownSeconds": "{seconds}秒",
+  "@countdownSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "countdownHint": "GOの瞬間から数え始め、残り3秒でピッ、0で終わりの合図が鳴ります。記録には残りません。",
+  "@countdownHint": {},
+  "countdownDone": "時間です！おつかれさま",
+  "@countdownDone": {},
+  "customSoundAutoFit": "よく使われている大会のスタート音と同じ長さなので、合図の位置を自動で合わせました。「確かめる」で確認して保存してください。",
+  "@customSoundAutoFit": {}
 }

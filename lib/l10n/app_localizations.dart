@@ -1018,6 +1018,168 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'今は録画しない'**
   String get cameraNoticeLater;
+
+  /// No description provided for @rateOnAppStore.
+  ///
+  /// In ja, this message translates to:
+  /// **'★ App Store で評価する'**
+  String get rateOnAppStore;
+
+  /// No description provided for @soundCustom.
+  ///
+  /// In ja, this message translates to:
+  /// **'自分の音'**
+  String get soundCustom;
+
+  /// No description provided for @customSoundTitle.
+  ///
+  /// In ja, this message translates to:
+  /// **'自分のスタート音'**
+  String get customSoundTitle;
+
+  /// No description provided for @customSoundIntro.
+  ///
+  /// In ja, this message translates to:
+  /// **'大会で使っている音など、お手持ちの音のファイルをスタート音にできます。最後の合図（「ポーン」など）の位置を合わせると、その瞬間からタイムが0秒で始まります。'**
+  String get customSoundIntro;
+
+  /// No description provided for @customSoundStep1.
+  ///
+  /// In ja, this message translates to:
+  /// **'① 音のファイルを選ぶ'**
+  String get customSoundStep1;
+
+  /// No description provided for @customSoundPick.
+  ///
+  /// In ja, this message translates to:
+  /// **'ファイルを選ぶ'**
+  String get customSoundPick;
+
+  /// No description provided for @customSoundRepick.
+  ///
+  /// In ja, this message translates to:
+  /// **'別のファイルにする'**
+  String get customSoundRepick;
+
+  /// No description provided for @customSoundStep2.
+  ///
+  /// In ja, this message translates to:
+  /// **'② 合図の位置を合わせる'**
+  String get customSoundStep2;
+
+  /// No description provided for @customSoundStep2Help.
+  ///
+  /// In ja, this message translates to:
+  /// **'「鳴らす」を押して、最後の合図が鳴った瞬間に「今！」を押してください。何回やり直しても大丈夫です。'**
+  String get customSoundStep2Help;
+
+  /// No description provided for @customSoundPlay.
+  ///
+  /// In ja, this message translates to:
+  /// **'鳴らす'**
+  String get customSoundPlay;
+
+  /// No description provided for @customSoundStop.
+  ///
+  /// In ja, this message translates to:
+  /// **'止める'**
+  String get customSoundStop;
+
+  /// No description provided for @customSoundTapNow.
+  ///
+  /// In ja, this message translates to:
+  /// **'今！'**
+  String get customSoundTapNow;
+
+  /// No description provided for @customSoundGoAt.
+  ///
+  /// In ja, this message translates to:
+  /// **'合図の位置 {seconds} 秒'**
+  String customSoundGoAt(String seconds);
+
+  /// No description provided for @customSoundNotSet.
+  ///
+  /// In ja, this message translates to:
+  /// **'まだ合わせていません'**
+  String get customSoundNotSet;
+
+  /// No description provided for @customSoundStep3.
+  ///
+  /// In ja, this message translates to:
+  /// **'③ 確かめる'**
+  String get customSoundStep3;
+
+  /// No description provided for @customSoundTestHelp.
+  ///
+  /// In ja, this message translates to:
+  /// **'「確かめる」を押すと音が鳴り、合図の瞬間に画面が光ります。ずれていたら −/＋ で直してください。'**
+  String get customSoundTestHelp;
+
+  /// No description provided for @customSoundTest.
+  ///
+  /// In ja, this message translates to:
+  /// **'確かめる'**
+  String get customSoundTest;
+
+  /// No description provided for @customSoundSave.
+  ///
+  /// In ja, this message translates to:
+  /// **'保存する'**
+  String get customSoundSave;
+
+  /// No description provided for @customSoundUnreadable.
+  ///
+  /// In ja, this message translates to:
+  /// **'このファイルは読み込めませんでした。別のファイルを選んでください。'**
+  String get customSoundUnreadable;
+
+  /// No description provided for @customSoundPrivacy.
+  ///
+  /// In ja, this message translates to:
+  /// **'音のファイルはこのスマホの中だけに保存され、外に送られることはありません。'**
+  String get customSoundPrivacy;
+
+  /// No description provided for @customSoundChange.
+  ///
+  /// In ja, this message translates to:
+  /// **'変更'**
+  String get customSoundChange;
+
+  /// No description provided for @timerCountUp.
+  ///
+  /// In ja, this message translates to:
+  /// **'カウントアップ'**
+  String get timerCountUp;
+
+  /// No description provided for @timerCountDown.
+  ///
+  /// In ja, this message translates to:
+  /// **'カウントダウン'**
+  String get timerCountDown;
+
+  /// No description provided for @countdownSeconds.
+  ///
+  /// In ja, this message translates to:
+  /// **'{seconds}秒'**
+  String countdownSeconds(int seconds);
+
+  /// No description provided for @countdownHint.
+  ///
+  /// In ja, this message translates to:
+  /// **'GOの瞬間から数え始め、残り3秒でピッ、0で終わりの合図が鳴ります。記録には残りません。'**
+  String get countdownHint;
+
+  /// No description provided for @countdownDone.
+  ///
+  /// In ja, this message translates to:
+  /// **'時間です！おつかれさま'**
+  String get countdownDone;
+
+  /// No description provided for @customSoundAutoFit.
+  ///
+  /// In ja, this message translates to:
+  /// **'よく使われている大会のスタート音と同じ長さなので、合図の位置を自動で合わせました。「確かめる」で確認して保存してください。'**
+  String get customSoundAutoFit;
 }
 
 class _AppLocalizationsDelegate

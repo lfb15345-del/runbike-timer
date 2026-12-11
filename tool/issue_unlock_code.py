@@ -27,7 +27,7 @@ def load_secret() -> str:
         return env_val
     env_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'china_direct_secret.env')
     if os.path.exists(env_file):
-        with open(env_file, 'r', encoding='utf-8') as f:
+        with open(env_file, 'r', encoding='utf-8-sig') as f:
             for line in f:
                 line = line.strip()
                 if line.startswith('UNLOCK_SECRET='):

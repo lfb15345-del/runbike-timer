@@ -6,6 +6,7 @@ class StartSound {
   final String key; // DB保存用の識別子
   final String label; // 画面に表示する名前
   final String? assetPath; // null = サイレント（音なし）
+  final String? filePath; // 「自分の音」: スマホの中に保存した音のファイル（assetPath の代わり）
   final int offsetMs; // 音声再生開始からGO!までの時間
   final int bgmDelayMs; // GO!から走行中BGMを鳴らし始めるまでの待ち時間（最後の一音と重ならないようにする）
 
@@ -13,9 +14,13 @@ class StartSound {
     required this.key,
     required this.label,
     this.assetPath,
+    this.filePath,
     required this.offsetMs,
     this.bgmDelayMs = 0,
   });
+
+  /// 鳴らす音があるか（サイレント以外）
+  bool get hasAudio => assetPath != null || filePath != null;
 
   /// Web版（Web Audio API）用のファイル名（例: start02.mp3）
   String? get webFilename => assetPath?.replaceFirst('sounds/', '');
@@ -82,6 +87,10 @@ class SoundConfig {
   static StartSound forPlay(StartSound sound) => sound.key == bmx.key
       ? bmxVariants[_random.nextInt(bmxVariants.length)]
       : sound;
+
+  /// 「自分の音」（使う人が自分で用意した音のファイル）の key。
+  /// 中身は CustomSoundStore が持つ（ファイルの場所と「ポーン」の位置は人によって違うため）
+  static const customKey = 'custom';
 
   /// 画面に並べる順
   static const all = [silent, basic, finalRace, semiFinal, bmx];

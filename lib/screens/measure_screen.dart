@@ -1,12 +1,15 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:camera/camera.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../constants/sound_config.dart';
 import '../services/database_service.dart';
 import '../services/sound_service.dart';
 import '../services/app_settings.dart';
 import '../services/background_keeper.dart';
+import '../services/custom_sound_store.dart';
 import '../services/review_prompter.dart';
 import '../services/web_camera_service.dart';
 import '../services/video_saver.dart';
@@ -14,12 +17,14 @@ import '../huawei/camera_notice.dart';
 import '../china_direct/unlock_dialog.dart';
 import '../widgets/bt_offset_control.dart';
 import '../widgets/camera_wipe.dart';
+import '../widgets/countdown_setting.dart';
 import '../widgets/select_pill.dart';
 import '../widgets/timer_text.dart';
 import '../theme.dart';
 import '../l10n/app_language.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
+import 'custom_sound_screen.dart';
 import 'practice_screen.dart';
 
 /// タイマーの状態
@@ -60,6 +65,13 @@ class _MeasureScreenState extends State<MeasureScreen>
   DateTime? _measureStartTime;
   int _elapsedMs = 0;
   bool _bgmStarted = false; // この計測で走行中BGMを鳴らし始めたか
+
+  // カウントダウン（決めた秒数から0まで数える練習用。記録は残さない）
+  static const _keyCountdownMode = 'measure_countdown_mode';
+  static const _keyCountdownSec = 'measure_countdown_sec';
+  bool _isCountdownMode = false;
+  int _countdownSec = 60;
+  int _lastBeepSec = -1; // 残り3秒の「ピッ」を同じ秒に2回鳴らさないため
 
   // スタートの世代番号（連打や「中止→即再スタート」で古い処理が生き残るのを防ぐ）
   int _startGeneration = 0;
@@ -102,7 +114,61 @@ class _MeasureScreenState extends State<MeasureScreen>
     _loadChildren();
     _initCameras();
     SoundService.preloadStartSounds();
+    // 「自分の音」を設定済みなら読み込んでおく（ボタンを押したときすぐ使えるように）
+    CustomSoundStore.load().then((_) {
+      if (mounted) setState(() {});
+    });
+    _loadCountdownSetting();
     AppSettings.currentTab.addListener(_onTabChanged);
+  }
+
+  /// カウントダウンの設定（前回使ったもの）を読み込む
+  Future<void> _loadCountdownSetting() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      _isCountdownMode = prefs.getBool(_keyCountdownMode) ?? false;
+      _countdownSec =
+          CountdownLength.clamp(prefs.getInt(_keyCountdownSec) ?? 60);
+    });
+  }
+
+  /// カウントダウンの設定を変えて、次に開いたときのために覚えておく
+  void _setCountdown({bool? mode, int? seconds}) {
+    setState(() {
+      if (mode != null) _isCountdownMode = mode;
+      if (seconds != null) _countdownSec = seconds;
+    });
+    SharedPreferences.getInstance().then((prefs) {
+      prefs.setBool(_keyCountdownMode, _isCountdownMode);
+      prefs.setInt(_keyCountdownSec, _countdownSec);
+    });
+  }
+
+  /// スタート音のボタンを押したとき。「自分の音」はまだ設定していなければ設定画面を開く
+  void _onSoundSelected(String key) {
+    if (key != SoundConfig.customKey) {
+      setState(() => _selectedSound = SoundConfig.byKey(key));
+      return;
+    }
+    final custom = CustomSoundStore.current;
+    if (custom == null) {
+      _openCustomSound();
+    } else {
+      setState(() => _selectedSound = custom);
+    }
+  }
+
+  /// 「自分の音」の設定画面を開く。保存したら「自分の音」を選んだ状態にする
+  Future<void> _openCustomSound() async {
+    await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => const CustomSoundScreen()),
+    );
+    if (!mounted) return;
+    final custom = CustomSoundStore.current;
+    setState(() {
+      if (custom != null) _selectedSound = custom;
+    });
   }
 
   /// 他のタブ（練習など）に移ったらカメラを手放し、戻ってきたら付け直す
@@ -389,7 +455,7 @@ class _MeasureScreenState extends State<MeasureScreen>
 
     final DateTime measureStart;
 
-    if (sound.assetPath != null) {
+    if (sound.hasAudio) {
       // READYの進み具合バーを、GO!までの時間ぴったりで動かす
       _countdownStartTime = DateTime.now();
       _countdownTotalMs = offset;
@@ -431,6 +497,10 @@ class _MeasureScreenState extends State<MeasureScreen>
       SoundService.startMeasureBgm(bgmFilename);
     }
 
+    // カウントダウンのときの長さ（カウントアップなら 0）
+    final countdownMs = _isCountdownMode ? _countdownSec * 1000 : 0;
+    _lastBeepSec = -1;
+
     _timer?.cancel(); // 古いタイマーが残っていたら止める（表示ずれ防止）
     _timer = Timer.periodic(const Duration(milliseconds: 10), (_) {
       if (_measureStartTime != null) {
@@ -440,11 +510,76 @@ class _MeasureScreenState extends State<MeasureScreen>
           _bgmStarted = true;
           SoundService.startMeasureBgm(bgmFilename);
         }
+        if (countdownMs > 0) {
+          final remaining = countdownMs - elapsed;
+          if (remaining <= 0) {
+            _onCountdownEnd();
+            return;
+          }
+          _beepOnLastSeconds(remaining);
+        }
         setState(() {
           _elapsedMs = elapsed;
         });
       }
     });
+  }
+
+  /// カウントダウンの残り3・2・1秒で「ピッ」と鳴らす
+  /// （画面を見ていなくても、もうすぐ終わりだと分かるように）
+  void _beepOnLastSeconds(int remainingMs) {
+    final wholeSec = (remainingMs + 999) ~/ 1000; // 画面の表示と同じ切り上げ
+    if (wholeSec == _lastBeepSec) return;
+    _lastBeepSec = wholeSec;
+    if (wholeSec <= 3) {
+      SoundService.playBeep();
+      HapticFeedback.selectionClick();
+    }
+  }
+
+  /// カウントダウンが0になったとき: 終わりの合図を鳴らして待機に戻る（記録は残さない）
+  Future<void> _onCountdownEnd() async {
+    _timer?.cancel();
+    SoundService.stopBgm();
+    SoundService.playWhistle();
+    HapticFeedback.heavyImpact();
+    BackgroundKeeper.stop();
+    final hadRecording = _isVideoRecording;
+    setState(() {
+      _state = TimerState.waiting;
+      MeasureScreen.isRunning = false;
+      _elapsedMs = 0;
+      _measureStartTime = null;
+      _bgmStarted = false;
+    });
+
+    if (!hadRecording) {
+      _showMessage(l.countdownDone, seconds: 3);
+      return;
+    }
+    // 録画していたら止めて保存する
+    if (!kIsWeb) {
+      await _stopVideoRecording(); // 保存できたかのお知らせもここで出る
+      return;
+    }
+    await WebCameraService.stopRecording();
+    if (!mounted) return;
+    setState(() => _isVideoRecording = false);
+    if (!WebCameraService.hasPendingRecording()) {
+      _showMessage(l.countdownDone, seconds: 3);
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(l.countdownDone),
+        duration: const Duration(seconds: 10),
+        action: SnackBarAction(
+          label: l.viewRecording,
+          textColor: AppTheme.volt,
+          onPressed: () => WebCameraService.showPendingRecording(),
+        ),
+      ),
+    );
   }
 
   /// 中止ボタン
@@ -550,6 +685,8 @@ class _MeasureScreenState extends State<MeasureScreen>
         ReviewPrompter.maybeAskAfterPersonalBest,
       );
     }
+    // 記録した本数を数える（10本・30本・100本目にも評価をお願いする）
+    ReviewPrompter.countRunAndMaybeAsk(alreadyAsking: isPersonalBest);
 
     // Web版で録画ありの場合: 「録画を確認」ボタン付きメッセージ
     if (kIsWeb && hadRecording && WebCameraService.hasPendingRecording()) {
@@ -594,6 +731,8 @@ class _MeasureScreenState extends State<MeasureScreen>
       childId: childId,
       timeMs: finalTime,
     );
+    // チームモードでも本数を数える（10本・30本・100本目に評価をお願いする）
+    ReviewPrompter.countRunAndMaybeAsk();
   }
 
   /// メッセージ表示
@@ -898,33 +1037,82 @@ class _MeasureScreenState extends State<MeasureScreen>
           ],
         ),
 
+        const SizedBox(height: 8),
+
+        // --- タイマーの種類: カウントアップ（タイムを記録）/ カウントダウン（練習用） ---
+        SegmentedPills(
+          compact: true,
+          options: [
+            SegmentOption('up', l.timerCountUp, icon: Icons.arrow_upward),
+            SegmentOption('down', l.timerCountDown,
+                icon: Icons.arrow_downward),
+          ],
+          selectedKey: _isCountdownMode ? 'down' : 'up',
+          onChanged: (key) {
+            final toCountdown = key == 'down';
+            // カウントダウンに切り替えたときだけ、使い方を一言出す（記録に残らないことも）
+            if (toCountdown && !_isCountdownMode) {
+              _showMessage(l.countdownHint, seconds: 5);
+            }
+            _setCountdown(mode: toCountdown);
+          },
+        ),
+
         // --- 中央: タイム（直前の記録が残る）。画面が狭ければ自動で縮む ---
         Expanded(
-          child: Center(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              // TimerText = 1文字ずつ固定幅で描いて震えを防止
-              child: TimerText(
-                _formatTime(_elapsedMs),
-                style: AppTheme.timerStyle(fontSize: 150),
-              ),
-            ),
-          ),
+          child: _isCountdownMode
+              ? _buildCountdownLength()
+              : Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    // TimerText = 1文字ずつ固定幅で描いて震えを防止
+                    child: TimerText(
+                      _formatTime(_elapsedMs),
+                      style: AppTheme.timerStyle(fontSize: 150),
+                    ),
+                  ),
+                ),
         ),
 
         // --- スタート音 ---
         _sectionLabel(l.startSound),
         const SizedBox(height: 6),
         SegmentedPills(
-          options: SoundConfig.all
-              .map((sound) =>
-                  SegmentOption(sound.key, Labels.startSound(l, sound.key)))
-              .toList(),
+          options: [
+            ...SoundConfig.all.map((sound) =>
+                SegmentOption(sound.key, Labels.startSound(l, sound.key))),
+            // 「自分の音」（スマホ版だけ。Web版はファイルを鳴らせないので出さない）
+            if (CustomSoundStore.isSupported)
+              SegmentOption(SoundConfig.customKey, l.soundCustom),
+          ],
           selectedKey: _selectedSound.key,
-          onChanged: (key) =>
-              setState(() => _selectedSound = SoundConfig.byKey(key)),
+          onChanged: _onSoundSelected,
         ),
-        const SizedBox(height: 12),
+        // 「自分の音」を選んでいるとき: ファイル名と「変更」
+        if (_selectedSound.key == SoundConfig.customKey)
+          Padding(
+            padding: const EdgeInsets.only(left: 8, top: 2),
+            child: Row(
+              children: [
+                const Icon(Icons.music_note, size: 16, color: AppTheme.muted),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    CustomSoundStore.currentName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 13, color: AppTheme.muted),
+                  ),
+                ),
+                TextButton(
+                  onPressed: _openCustomSound,
+                  child: Text(l.customSoundChange),
+                ),
+              ],
+            ),
+          )
+        else
+          const SizedBox(height: 12),
 
         // --- 計測中BGM（走行の疾走感演出） ---
         _sectionLabel(l.runBgm),
@@ -982,6 +1170,48 @@ class _MeasureScreenState extends State<MeasureScreen>
     );
   }
 
+  /// カウントダウンのときの中央: 「−  1:00  ＋」と、よく使う長さのボタン
+  /// （小さいスマホで場所が足りないときは、よく使う長さのボタンは出さない）
+  Widget _buildCountdownLength() {
+    void onChanged(int sec) => _setCountdown(seconds: sec);
+    return LayoutBuilder(builder: (context, box) {
+      final showPresets = box.maxHeight >= 140;
+      return Column(
+        children: [
+          Expanded(
+            child: Row(
+              children: [
+                CountdownStepButton(
+                    increase: false,
+                    seconds: _countdownSec,
+                    onChanged: onChanged),
+                Expanded(
+                  child: Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: TimerText(
+                        formatCountdown(_countdownSec * 1000),
+                        style: AppTheme.timerStyle(fontSize: 150),
+                      ),
+                    ),
+                  ),
+                ),
+                CountdownStepButton(
+                    increase: true,
+                    seconds: _countdownSec,
+                    onChanged: onChanged),
+              ],
+            ),
+          ),
+          if (showPresets) ...[
+            CountdownPresets(seconds: _countdownSec, onChanged: onChanged),
+            const SizedBox(height: 12),
+          ],
+        ],
+      );
+    });
+  }
+
   Widget _sectionLabel(String text) {
     return Text(text,
         style: const TextStyle(
@@ -997,7 +1227,13 @@ class _MeasureScreenState extends State<MeasureScreen>
   Widget _buildActive() {
     final fg = _foregroundColor;
     final isMeasuring = _state == TimerState.measuring;
-    final showTeamButtons = _isTeamMode && isMeasuring;
+    // カウントダウンは記録しないので、チームの子どもボタンは出さない
+    final showTeamButtons = _isTeamMode && isMeasuring && !_isCountdownMode;
+
+    // カウントダウンのときは残り時間（READYの間は決めた長さ）を表示
+    final timeLabel = _isCountdownMode
+        ? formatCountdown(_countdownSec * 1000 - (isMeasuring ? _elapsedMs : 0))
+        : _formatTime(_elapsedMs);
 
     // 見出し + 大きなタイム
     final timerBlock = Column(
@@ -1009,7 +1245,7 @@ class _MeasureScreenState extends State<MeasureScreen>
               fontSize: 64, color: fg, letterSpacing: 2),
         ),
         TimerText(
-          _formatTime(_elapsedMs),
+          timeLabel,
           style: AppTheme.timerStyle(fontSize: 220, color: fg),
         ),
       ],
@@ -1087,8 +1323,18 @@ class _MeasureScreenState extends State<MeasureScreen>
           ),
         ],
 
+        // --- カウントダウン中: 途中でやめるボタン（0になれば自動で終わる） ---
+        if (isMeasuring && _isCountdownMode)
+          _bigButton(
+            label: l.abort,
+            height: 64,
+            background: Colors.transparent,
+            foreground: fg,
+            borderColor: fg,
+            onTap: _onCancel,
+          )
         // --- 計測中（個人）: ゴールボタン ---
-        if (isMeasuring && !_isTeamMode)
+        else if (isMeasuring && !_isTeamMode)
           _bigButton(
             label: l.goal,
             height: 104,

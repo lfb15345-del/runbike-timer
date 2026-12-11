@@ -519,4 +519,96 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cameraNoticeLater => 'Not now';
+
+  @override
+  String get rateOnAppStore => '★ Rate us on the App Store';
+
+  @override
+  String get soundCustom => 'My sound';
+
+  @override
+  String get customSoundTitle => 'My start sound';
+
+  @override
+  String get customSoundIntro =>
+      'Use your own sound file as the start sound, such as the one used at your races. Set where the final signal (the last beep) is, and the timer starts at 0 at that exact moment.';
+
+  @override
+  String get customSoundStep1 => '① Choose a sound file';
+
+  @override
+  String get customSoundPick => 'Choose file';
+
+  @override
+  String get customSoundRepick => 'Choose another file';
+
+  @override
+  String get customSoundStep2 => '② Set the start signal';
+
+  @override
+  String get customSoundStep2Help =>
+      'Tap \"Play\", then tap \"Now!\" the moment the final signal sounds. You can try as many times as you like.';
+
+  @override
+  String get customSoundPlay => 'Play';
+
+  @override
+  String get customSoundStop => 'Stop';
+
+  @override
+  String get customSoundTapNow => 'Now!';
+
+  @override
+  String customSoundGoAt(String seconds) {
+    return 'Signal at $seconds s';
+  }
+
+  @override
+  String get customSoundNotSet => 'Not set yet';
+
+  @override
+  String get customSoundStep3 => '③ Check it';
+
+  @override
+  String get customSoundTestHelp =>
+      'Tap \"Check\" to play the sound; the screen flashes at the signal. If it\'s off, adjust with − / +.';
+
+  @override
+  String get customSoundTest => 'Check';
+
+  @override
+  String get customSoundSave => 'Save';
+
+  @override
+  String get customSoundUnreadable =>
+      'This file couldn\'t be read. Please choose a different file.';
+
+  @override
+  String get customSoundPrivacy =>
+      'The sound file is stored only on this phone and is never uploaded.';
+
+  @override
+  String get customSoundChange => 'Change';
+
+  @override
+  String get timerCountUp => 'Count up';
+
+  @override
+  String get timerCountDown => 'Countdown';
+
+  @override
+  String countdownSeconds(int seconds) {
+    return '${seconds}s';
+  }
+
+  @override
+  String get countdownHint =>
+      'Starts at GO. Beeps in the last 3 seconds and sounds the end signal at 0. Not saved as a record.';
+
+  @override
+  String get countdownDone => 'Time\'s up! Nice work';
+
+  @override
+  String get customSoundAutoFit =>
+      'This matches a common race start sound, so the signal point was set automatically. Tap \"Check\" to confirm, then save.';
 }

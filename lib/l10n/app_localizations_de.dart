@@ -520,4 +520,96 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get cameraNoticeLater => 'Jetzt nicht';
+
+  @override
+  String get rateOnAppStore => '★ Im App Store bewerten';
+
+  @override
+  String get soundCustom => 'Eigenes';
+
+  @override
+  String get customSoundTitle => 'Eigenes Startsignal';
+
+  @override
+  String get customSoundIntro =>
+      'Nutze deine eigene Audiodatei als Startsignal, z. B. das Signal von deinen Rennen. Lege fest, wann das letzte Signal (der letzte Piepton) kommt – genau in diesem Moment startet die Zeit bei 0.';
+
+  @override
+  String get customSoundStep1 => '① Audiodatei wählen';
+
+  @override
+  String get customSoundPick => 'Datei wählen';
+
+  @override
+  String get customSoundRepick => 'Andere Datei wählen';
+
+  @override
+  String get customSoundStep2 => '② Signal festlegen';
+
+  @override
+  String get customSoundStep2Help =>
+      'Tippe auf „Abspielen“ und dann genau beim letzten Signal auf „Jetzt!“. Du kannst es beliebig oft wiederholen.';
+
+  @override
+  String get customSoundPlay => 'Abspielen';
+
+  @override
+  String get customSoundStop => 'Stopp';
+
+  @override
+  String get customSoundTapNow => 'Jetzt!';
+
+  @override
+  String customSoundGoAt(String seconds) {
+    return 'Signal bei $seconds s';
+  }
+
+  @override
+  String get customSoundNotSet => 'Noch nicht festgelegt';
+
+  @override
+  String get customSoundStep3 => '③ Prüfen';
+
+  @override
+  String get customSoundTestHelp =>
+      'Tippe auf „Prüfen“: Der Ton wird abgespielt und der Bildschirm blinkt beim Signal. Wenn es nicht passt, mit − / + korrigieren.';
+
+  @override
+  String get customSoundTest => 'Prüfen';
+
+  @override
+  String get customSoundSave => 'Speichern';
+
+  @override
+  String get customSoundUnreadable =>
+      'Diese Datei konnte nicht gelesen werden. Bitte wähle eine andere Datei.';
+
+  @override
+  String get customSoundPrivacy =>
+      'Die Audiodatei wird nur auf diesem Handy gespeichert und nie hochgeladen.';
+
+  @override
+  String get customSoundChange => 'Ändern';
+
+  @override
+  String get timerCountUp => 'Stoppuhr';
+
+  @override
+  String get timerCountDown => 'Countdown';
+
+  @override
+  String countdownSeconds(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String get countdownHint =>
+      'Startet bei GO. Piept in den letzten 3 Sekunden und gibt bei 0 das Schlusssignal. Wird nicht als Zeit gespeichert.';
+
+  @override
+  String get countdownDone => 'Zeit um! Gut gemacht';
+
+  @override
+  String get customSoundAutoFit =>
+      'Das passt zu einem üblichen Rennstartsignal, daher wurde der Signalpunkt automatisch gesetzt. Mit „Prüfen“ anhören, dann speichern.';
 }

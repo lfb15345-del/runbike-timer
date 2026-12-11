@@ -514,4 +514,93 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get cameraNoticeLater => '今は録画しない';
+
+  @override
+  String get rateOnAppStore => '★ App Store で評価する';
+
+  @override
+  String get soundCustom => '自分の音';
+
+  @override
+  String get customSoundTitle => '自分のスタート音';
+
+  @override
+  String get customSoundIntro =>
+      '大会で使っている音など、お手持ちの音のファイルをスタート音にできます。最後の合図（「ポーン」など）の位置を合わせると、その瞬間からタイムが0秒で始まります。';
+
+  @override
+  String get customSoundStep1 => '① 音のファイルを選ぶ';
+
+  @override
+  String get customSoundPick => 'ファイルを選ぶ';
+
+  @override
+  String get customSoundRepick => '別のファイルにする';
+
+  @override
+  String get customSoundStep2 => '② 合図の位置を合わせる';
+
+  @override
+  String get customSoundStep2Help =>
+      '「鳴らす」を押して、最後の合図が鳴った瞬間に「今！」を押してください。何回やり直しても大丈夫です。';
+
+  @override
+  String get customSoundPlay => '鳴らす';
+
+  @override
+  String get customSoundStop => '止める';
+
+  @override
+  String get customSoundTapNow => '今！';
+
+  @override
+  String customSoundGoAt(String seconds) {
+    return '合図の位置 $seconds 秒';
+  }
+
+  @override
+  String get customSoundNotSet => 'まだ合わせていません';
+
+  @override
+  String get customSoundStep3 => '③ 確かめる';
+
+  @override
+  String get customSoundTestHelp =>
+      '「確かめる」を押すと音が鳴り、合図の瞬間に画面が光ります。ずれていたら −/＋ で直してください。';
+
+  @override
+  String get customSoundTest => '確かめる';
+
+  @override
+  String get customSoundSave => '保存する';
+
+  @override
+  String get customSoundUnreadable => 'このファイルは読み込めませんでした。別のファイルを選んでください。';
+
+  @override
+  String get customSoundPrivacy => '音のファイルはこのスマホの中だけに保存され、外に送られることはありません。';
+
+  @override
+  String get customSoundChange => '変更';
+
+  @override
+  String get timerCountUp => 'カウントアップ';
+
+  @override
+  String get timerCountDown => 'カウントダウン';
+
+  @override
+  String countdownSeconds(int seconds) {
+    return '$seconds秒';
+  }
+
+  @override
+  String get countdownHint => 'GOの瞬間から数え始め、残り3秒でピッ、0で終わりの合図が鳴ります。記録には残りません。';
+
+  @override
+  String get countdownDone => '時間です！おつかれさま';
+
+  @override
+  String get customSoundAutoFit =>
+      'よく使われている大会のスタート音と同じ長さなので、合図の位置を自動で合わせました。「確かめる」で確認して保存してください。';
 }

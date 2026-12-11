@@ -514,6 +514,92 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cameraNoticeLater => '暂不录像';
+
+  @override
+  String get rateOnAppStore => '★ 去 App Store 评分';
+
+  @override
+  String get soundCustom => '自定义';
+
+  @override
+  String get customSoundTitle => '自定义出发音';
+
+  @override
+  String get customSoundIntro =>
+      '可以把你手里的音频文件（比如比赛用的出发音）设为出发音。对准最后一声信号（“哔——”等）的位置后，计时会在那一刻从0秒开始。';
+
+  @override
+  String get customSoundStep1 => '① 选择音频文件';
+
+  @override
+  String get customSoundPick => '选择文件';
+
+  @override
+  String get customSoundRepick => '换一个文件';
+
+  @override
+  String get customSoundStep2 => '② 对准信号位置';
+
+  @override
+  String get customSoundStep2Help => '点“播放”，在最后一声信号响起的瞬间点“就是现在！”。可以反复试，试几次都行。';
+
+  @override
+  String get customSoundPlay => '播放';
+
+  @override
+  String get customSoundStop => '停止';
+
+  @override
+  String get customSoundTapNow => '就是现在！';
+
+  @override
+  String customSoundGoAt(String seconds) {
+    return '信号位置 $seconds 秒';
+  }
+
+  @override
+  String get customSoundNotSet => '还没有对准';
+
+  @override
+  String get customSoundStep3 => '③ 确认';
+
+  @override
+  String get customSoundTestHelp => '点“确认”会播放声音，信号响起时屏幕会闪一下。如果有偏差，用 −/+ 调整。';
+
+  @override
+  String get customSoundTest => '确认';
+
+  @override
+  String get customSoundSave => '保存';
+
+  @override
+  String get customSoundUnreadable => '无法读取这个文件，请选择其他文件。';
+
+  @override
+  String get customSoundPrivacy => '音频文件只保存在这部手机里，不会上传。';
+
+  @override
+  String get customSoundChange => '更改';
+
+  @override
+  String get timerCountUp => '正计时';
+
+  @override
+  String get timerCountDown => '倒计时';
+
+  @override
+  String countdownSeconds(int seconds) {
+    return '$seconds秒';
+  }
+
+  @override
+  String get countdownHint => '从GO开始倒数，最后3秒“哔”声提示，到0时响结束信号。不会保存成绩。';
+
+  @override
+  String get countdownDone => '时间到！辛苦了';
+
+  @override
+  String get customSoundAutoFit => '与常用的比赛起跑音长度相同，已自动对准起跑信号的位置。请点“确认”试听后保存。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1026,4 +1112,90 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get cameraNoticeLater => '暫不錄影';
+
+  @override
+  String get rateOnAppStore => '★ 到 App Store 評分';
+
+  @override
+  String get soundCustom => '自訂';
+
+  @override
+  String get customSoundTitle => '自訂起跑音效';
+
+  @override
+  String get customSoundIntro =>
+      '可以把你手邊的音檔（例如比賽用的起跑音樂）設為起跑音效。對準最後一聲信號（「嗶——」等）的位置後，計時會在那一刻從0秒開始。';
+
+  @override
+  String get customSoundStep1 => '① 選擇音檔';
+
+  @override
+  String get customSoundPick => '選擇檔案';
+
+  @override
+  String get customSoundRepick => '換一個檔案';
+
+  @override
+  String get customSoundStep2 => '② 對準信號位置';
+
+  @override
+  String get customSoundStep2Help => '按「播放」，在最後一聲信號響起的瞬間按「就是現在！」。可以重試很多次。';
+
+  @override
+  String get customSoundPlay => '播放';
+
+  @override
+  String get customSoundStop => '停止';
+
+  @override
+  String get customSoundTapNow => '就是現在！';
+
+  @override
+  String customSoundGoAt(String seconds) {
+    return '信號位置 $seconds 秒';
+  }
+
+  @override
+  String get customSoundNotSet => '還沒有對準';
+
+  @override
+  String get customSoundStep3 => '③ 確認';
+
+  @override
+  String get customSoundTestHelp => '按「確認」會播放聲音，信號響起時畫面會閃一下。如果有偏差，用 −/+ 調整。';
+
+  @override
+  String get customSoundTest => '確認';
+
+  @override
+  String get customSoundSave => '儲存';
+
+  @override
+  String get customSoundUnreadable => '無法讀取這個檔案，請選擇其他檔案。';
+
+  @override
+  String get customSoundPrivacy => '音檔只會存在這支手機裡，不會上傳。';
+
+  @override
+  String get customSoundChange => '變更';
+
+  @override
+  String get timerCountUp => '正計時';
+
+  @override
+  String get timerCountDown => '倒數計時';
+
+  @override
+  String countdownSeconds(int seconds) {
+    return '$seconds秒';
+  }
+
+  @override
+  String get countdownHint => '從GO開始倒數，最後3秒「嗶」聲提示，到0時響起結束信號。不會儲存成績。';
+
+  @override
+  String get countdownDone => '時間到！辛苦了';
+
+  @override
+  String get customSoundAutoFit => '與常用的比賽起跑音長度相同，已自動對準起跑信號的位置。請按「確認」試聽後儲存。';
 }
