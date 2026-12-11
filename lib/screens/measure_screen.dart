@@ -19,12 +19,12 @@ import '../widgets/bt_offset_control.dart';
 import '../widgets/camera_wipe.dart';
 import '../widgets/countdown_setting.dart';
 import '../widgets/select_pill.dart';
+import '../widgets/start_sound_picker.dart';
 import '../widgets/timer_text.dart';
 import '../theme.dart';
 import '../l10n/app_language.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
-import 'custom_sound_screen.dart';
 import 'practice_screen.dart';
 
 /// タイマーの状態
@@ -142,32 +142,6 @@ class _MeasureScreenState extends State<MeasureScreen>
     SharedPreferences.getInstance().then((prefs) {
       prefs.setBool(_keyCountdownMode, _isCountdownMode);
       prefs.setInt(_keyCountdownSec, _countdownSec);
-    });
-  }
-
-  /// スタート音のボタンを押したとき。「自分の音」はまだ設定していなければ設定画面を開く
-  void _onSoundSelected(String key) {
-    if (key != SoundConfig.customKey) {
-      setState(() => _selectedSound = SoundConfig.byKey(key));
-      return;
-    }
-    final custom = CustomSoundStore.current;
-    if (custom == null) {
-      _openCustomSound();
-    } else {
-      setState(() => _selectedSound = custom);
-    }
-  }
-
-  /// 「自分の音」の設定画面を開く。保存したら「自分の音」を選んだ状態にする
-  Future<void> _openCustomSound() async {
-    await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => const CustomSoundScreen()),
-    );
-    if (!mounted) return;
-    final custom = CustomSoundStore.current;
-    setState(() {
-      if (custom != null) _selectedSound = custom;
     });
   }
 
@@ -431,8 +405,10 @@ class _MeasureScreenState extends State<MeasureScreen>
     if (!mounted) return;
     final generation = ++_startGeneration;
 
-    // 実際に鳴らす音（BMXは毎回ランダムに待ち時間の違う音を選ぶ）
-    final sound = SoundConfig.forPlay(_selectedSound);
+    // 実際に鳴らす音（BMXは毎回ランダムに待ち時間の違う音を選ぶ。
+    // 「自分の音」は、練習タブで選び直されていても最新のファイルを使う）
+    final sound =
+        SoundConfig.forPlay(CustomSoundStore.resolve(_selectedSound));
     // スタート音のオフセット + Bluetooth補正
     final offset = sound.offsetMs + AppSettings.bluetoothOffsetMs;
 
@@ -553,10 +529,9 @@ class _MeasureScreenState extends State<MeasureScreen>
       _bgmStarted = false;
     });
 
-    if (!hadRecording) {
-      _showMessage(l.countdownDone, seconds: 3);
-      return;
-    }
+    // 終わったことは音と画面の色で分かるので、お知らせは出さない
+    // （下に出すとSTARTボタンに重なり、すぐ次を始められないため）
+    if (!hadRecording) return;
     // 録画していたら止めて保存する
     if (!kIsWeb) {
       await _stopVideoRecording(); // 保存できたかのお知らせもここで出る
@@ -565,10 +540,7 @@ class _MeasureScreenState extends State<MeasureScreen>
     await WebCameraService.stopRecording();
     if (!mounted) return;
     setState(() => _isVideoRecording = false);
-    if (!WebCameraService.hasPendingRecording()) {
-      _showMessage(l.countdownDone, seconds: 3);
-      return;
-    }
+    if (!WebCameraService.hasPendingRecording()) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(l.countdownDone),
@@ -1048,14 +1020,8 @@ class _MeasureScreenState extends State<MeasureScreen>
                 icon: Icons.arrow_downward),
           ],
           selectedKey: _isCountdownMode ? 'down' : 'up',
-          onChanged: (key) {
-            final toCountdown = key == 'down';
-            // カウントダウンに切り替えたときだけ、使い方を一言出す（記録に残らないことも）
-            if (toCountdown && !_isCountdownMode) {
-              _showMessage(l.countdownHint, seconds: 5);
-            }
-            _setCountdown(mode: toCountdown);
-          },
+          // （お知らせを下に出すとSTARTボタンに重なって押せないので、ここでは出さない）
+          onChanged: (key) => _setCountdown(mode: key == 'down'),
         ),
 
         // --- 中央: タイム（直前の記録が残る）。画面が狭ければ自動で縮む ---
@@ -1077,42 +1043,13 @@ class _MeasureScreenState extends State<MeasureScreen>
         // --- スタート音 ---
         _sectionLabel(l.startSound),
         const SizedBox(height: 6),
-        SegmentedPills(
-          options: [
-            ...SoundConfig.all.map((sound) =>
-                SegmentOption(sound.key, Labels.startSound(l, sound.key))),
-            // 「自分の音」（スマホ版だけ。Web版はファイルを鳴らせないので出さない）
-            if (CustomSoundStore.isSupported)
-              SegmentOption(SoundConfig.customKey, l.soundCustom),
-          ],
-          selectedKey: _selectedSound.key,
-          onChanged: _onSoundSelected,
+        // （「自分の音」を選んでいるときは、ファイル名と「変更」も出る）
+        StartSoundPicker(
+          selected: _selectedSound,
+          onChanged: (sound) {
+            if (mounted) setState(() => _selectedSound = sound);
+          },
         ),
-        // 「自分の音」を選んでいるとき: ファイル名と「変更」
-        if (_selectedSound.key == SoundConfig.customKey)
-          Padding(
-            padding: const EdgeInsets.only(left: 8, top: 2),
-            child: Row(
-              children: [
-                const Icon(Icons.music_note, size: 16, color: AppTheme.muted),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: Text(
-                    CustomSoundStore.currentName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13, color: AppTheme.muted),
-                  ),
-                ),
-                TextButton(
-                  onPressed: _openCustomSound,
-                  child: Text(l.customSoundChange),
-                ),
-              ],
-            ),
-          )
-        else
-          const SizedBox(height: 12),
 
         // --- 計測中BGM（走行の疾走感演出） ---
         _sectionLabel(l.runBgm),
@@ -1170,12 +1107,13 @@ class _MeasureScreenState extends State<MeasureScreen>
     );
   }
 
-  /// カウントダウンのときの中央: 「−  1:00  ＋」と、よく使う長さのボタン
-  /// （小さいスマホで場所が足りないときは、よく使う長さのボタンは出さない）
+  /// カウントダウンのときの中央: 「−  1:00  ＋」と、よく使う長さのボタンと説明
+  /// （小さいスマホで場所が足りないときは、説明 → よく使う長さのボタンの順に出さない）
   Widget _buildCountdownLength() {
     void onChanged(int sec) => _setCountdown(seconds: sec);
     return LayoutBuilder(builder: (context, box) {
       final showPresets = box.maxHeight >= 140;
+      final showHint = box.maxHeight >= 200;
       return Column(
         children: [
           Expanded(
@@ -1205,8 +1143,19 @@ class _MeasureScreenState extends State<MeasureScreen>
           ),
           if (showPresets) ...[
             CountdownPresets(seconds: _countdownSec, onChanged: onChanged),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
           ],
+          if (showHint) ...[
+            Text(
+              l.countdownHint,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 12, color: AppTheme.muted),
+            ),
+            const SizedBox(height: 8),
+          ],
+          if (showPresets && !showHint) const SizedBox(height: 4),
         ],
       );
     });

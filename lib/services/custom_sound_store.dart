@@ -84,6 +84,13 @@ class CustomSoundStore {
     current = build(file.path, goMs, durationMs);
   }
 
+  /// 鳴らす直前に使う: 「自分の音」なら、いま保存されている最新のファイルに差し替える
+  /// （別のタブで音を選び直すと前のファイルは消えるので、古い場所を鳴らさないように）
+  static StartSound resolve(StartSound sound) {
+    if (sound.key != SoundConfig.customKey) return sound;
+    return current ?? sound;
+  }
+
   /// 「自分の音」のスタート音を組み立てる
   static StartSound build(String filePath, int goMs, int durationMs) {
     return StartSound(

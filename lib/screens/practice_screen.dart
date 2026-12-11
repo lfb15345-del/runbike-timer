@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import '../constants/sound_config.dart';
+import '../services/custom_sound_store.dart';
 import '../services/sound_service.dart';
 import '../services/app_settings.dart';
 import '../services/background_keeper.dart';
@@ -13,6 +14,7 @@ import '../china_direct/unlock_dialog.dart';
 import '../widgets/bt_offset_control.dart';
 import '../widgets/camera_wipe.dart';
 import '../widgets/select_pill.dart';
+import '../widgets/start_sound_picker.dart';
 import '../widgets/timer_text.dart';
 import '../theme.dart';
 import '../l10n/app_language.dart';
@@ -64,8 +66,11 @@ class _PracticeScreenState extends State<PracticeScreen>
   int _remainingMs = 0;
   Timer? _timer;
 
-  // --- 音声（練習では「基本」スタート音を使用、定義は SoundConfig に一元化） ---
-  static const StartSound _startSound = SoundConfig.basic;
+  // --- スタート音（最初は「基本」。「自分の音」も選べる。定義は SoundConfig に一元化） ---
+  StartSound _selectedSound = SoundConfig.basic;
+
+  /// 実際に鳴らすスタート音（「自分の音」は、いま保存されている最新のファイルを使う）
+  StartSound get _startSound => CustomSoundStore.resolve(_selectedSound);
 
   // --- 音とタイマーの連動 ---
   // 音を鳴らすタイミングは、すべて「タイマーの残り時間」を見て決める。
@@ -74,7 +79,7 @@ class _PracticeScreenState extends State<PracticeScreen>
 
   /// 走り出してからBGMを鳴らし始めるまでの待ち時間
   /// （スタート音の最後の一音の余韻が消えるのを待つ。定義は SoundConfig に一元化）
-  static int get _bgmDelayMs => _startSound.bgmDelayMs;
+  int get _bgmDelayMs => _startSound.bgmDelayMs;
 
   /// この走行区間でBGMを鳴らし始めたか
   bool _bgmStarted = false;
@@ -121,6 +126,10 @@ class _PracticeScreenState extends State<PracticeScreen>
     WidgetsBinding.instance.addObserver(this);
     _recorder.addListener(_onRecorderChanged);
     AppSettings.currentTab.addListener(_onTabChanged);
+    // 「自分の音」を設定済みなら読み込んでおく
+    CustomSoundStore.load().then((_) {
+      if (mounted) setState(() {});
+    });
   }
 
   @override
@@ -670,7 +679,23 @@ class _PracticeScreenState extends State<PracticeScreen>
 
                 // 練習メニューの帯（黒 = 走る / グレー = 休む）
                 _buildPlanStrip(),
-                const SizedBox(height: 20),
+                const SizedBox(height: 14),
+
+                // スタート音（「自分の音」も選べる。BMXは待ち時間が毎回変わるので練習では使わない）
+                Text(l.startSound,
+                    style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.muted)),
+                const SizedBox(height: 8),
+                StartSoundPicker(
+                  selected: _selectedSound,
+                  includeBmx: false,
+                  onChanged: (sound) {
+                    if (mounted) setState(() => _selectedSound = sound);
+                  },
+                ),
+                const SizedBox(height: 8),
 
                 // BGM設定
                 Text(l.runBgm,
