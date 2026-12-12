@@ -19,6 +19,7 @@ import '../widgets/bt_offset_control.dart';
 import '../widgets/camera_wipe.dart';
 import '../widgets/countdown_setting.dart';
 import '../widgets/select_pill.dart';
+import '../widgets/setting_tile.dart';
 import '../widgets/start_sound_picker.dart';
 import '../widgets/timer_text.dart';
 import '../theme.dart';
@@ -1040,35 +1041,39 @@ class _MeasureScreenState extends State<MeasureScreen>
                 ),
         ),
 
-        // --- スタート音 ---
-        _sectionLabel(l.startSound),
-        const SizedBox(height: 6),
-        // （「自分の音」を選んでいるときは、ファイル名と「変更」も出る）
-        StartSoundPicker(
-          selected: _selectedSound,
-          onChanged: (sound) {
-            if (mounted) setState(() => _selectedSound = sound);
-          },
+        // --- スタート音・走行中BGM（押すと下から選び直す窓が出る。練習タブと同じ） ---
+        // （ボタンを並べると小さいスマホでタイムの数字が縮んでしまうので、枠にまとめる）
+        Row(
+          children: [
+            Expanded(
+              child: SettingTile(
+                label: l.startSound,
+                value: _selectedSound.key == SoundConfig.customKey
+                    ? l.soundCustom
+                    : Labels.startSound(l, _selectedSound.key),
+                icon: Icons.campaign,
+                onTap: _openStartSoundSheet,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: SettingTile(
+                label: l.runBgm,
+                value: Labels.measureBgm(l, _selectedBgm.key),
+                icon: _selectedBgm.key == MeasureBgmConfig.none.key
+                    ? Icons.volume_off
+                    : Icons.music_note,
+                onTap: _openBgmSheet,
+              ),
+            ),
+          ],
         ),
-
-        // --- 計測中BGM（走行の疾走感演出） ---
-        _sectionLabel(l.runBgm),
-        const SizedBox(height: 6),
-        SegmentedPills(
-          compact: true,
-          options: MeasureBgmConfig.all
-              .map((bgm) => SegmentOption(bgm.key, Labels.measureBgm(l, bgm.key)))
-              .toList(),
-          selectedKey: _selectedBgm.key,
-          onChanged: (key) => setState(() => _selectedBgm =
-              MeasureBgmConfig.all.firstWhere((b) => b.key == key)),
-        ),
-        const SizedBox(height: 8),
-        const Divider(height: 1),
+        const SizedBox(height: 4),
 
         // --- 録画スイッチ ---
         Row(
           children: [
+            const SizedBox(width: 4),
             const Icon(Icons.videocam, size: 20),
             const SizedBox(width: 8),
             Expanded(
@@ -1084,12 +1089,7 @@ class _MeasureScreenState extends State<MeasureScreen>
             ),
           ],
         ),
-        const Divider(height: 1),
         const SizedBox(height: 8),
-
-        // --- Bluetooth遅延補正 ---
-        Center(child: BtOffsetControl(onChanged: () => setState(() {}))),
-        const SizedBox(height: 12),
 
         // --- 中国直接配布版のみ: 無料体験の残り回数と解除コード入力 ---
         const TrialStatusBanner(),
@@ -1149,13 +1149,51 @@ class _MeasureScreenState extends State<MeasureScreen>
     });
   }
 
-  Widget _sectionLabel(String text) {
-    return Text(text,
-        style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.bold,
-            color: AppTheme.muted));
+  /// スタート音を選び直す窓（BT補正もここ。音のずれ直しなので）
+  void _openStartSoundSheet() {
+    showSettingSheet(
+      context,
+      title: l.startSound,
+      builder: (context, setSheetState) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          StartSoundPicker(
+            selected: _selectedSound,
+            onChanged: (sound) {
+              if (mounted) setState(() => _selectedSound = sound);
+              setSheetState(() {});
+            },
+          ),
+          BtOffsetControl(onChanged: () {
+            if (mounted) setState(() {});
+            setSheetState(() {});
+          }),
+        ],
+      ),
+    );
   }
+
+  /// 走行中BGMを選び直す窓
+  void _openBgmSheet() {
+    showSettingSheet(
+      context,
+      title: l.runBgm,
+      builder: (context, setSheetState) => SegmentedPills(
+        options: MeasureBgmConfig.all
+            .map((bgm) => SegmentOption(bgm.key, Labels.measureBgm(l, bgm.key)))
+            .toList(),
+        selectedKey: _selectedBgm.key,
+        onChanged: (key) {
+          if (mounted) {
+            setState(() => _selectedBgm =
+                MeasureBgmConfig.all.firstWhere((b) => b.key == key));
+          }
+          setSheetState(() {});
+        },
+      ),
+    );
+  }
+
 
   // ----------------------------------------
   //  カウントダウン中・計測中の画面

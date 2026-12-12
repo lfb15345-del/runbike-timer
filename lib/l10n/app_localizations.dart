@@ -1180,6 +1180,24 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'よく使われている大会のスタート音と同じ長さなので、合図の位置を自動で合わせました。「確かめる」で確認して保存してください。'**
   String get customSoundAutoFit;
+
+  /// No description provided for @planSame.
+  ///
+  /// In ja, this message translates to:
+  /// **'いつも同じ'**
+  String get planSame;
+
+  /// No description provided for @planMine.
+  ///
+  /// In ja, this message translates to:
+  /// **'自分のメニュー'**
+  String get planMine;
+
+  /// No description provided for @roundNth.
+  ///
+  /// In ja, this message translates to:
+  /// **'{n}本目'**
+  String roundNth(int n);
 }
 
 class _AppLocalizationsDelegate

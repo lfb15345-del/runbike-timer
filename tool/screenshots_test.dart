@@ -337,8 +337,12 @@ void main() {
         await tester.pumpWidget(_frame(const MeasureScreen(), 0));
         await _settle(tester);
         // サイレントを選ぶとカウントダウンなしで即計測が始まる
+        await tester.tap(find.text(l.startSound)); // スタート音の窓を開く
+        await _settle(tester);
         await tester.tap(find.text(l.soundSilent));
-        await tester.pump();
+        await _settle(tester);
+        await tester.tapAt(const Offset(20, 300)); // 窓の外を押して閉じる
+        await _settle(tester);
         await tester.tap(find.text('START'));
         await tester.pump();
         // 本物の時間を7秒ちょっと進めて、タイムらしい数字にする
@@ -366,8 +370,12 @@ void main() {
         AppSettings.currentTab.value = 1;
         await tester.pumpWidget(_frame(const PracticeScreen(), 1));
         await _settle(tester);
+        await tester.tap(find.text(l.runBgm)); // BGMの窓を開く
+        await _settle(tester);
         await tester.tap(find.text(l.bgmOff));
-        await tester.pump();
+        await _settle(tester);
+        await tester.tapAt(const Offset(20, 300)); // 窓の外を押して閉じる
+        await _settle(tester);
         await tester.tap(find.text('START'));
         await tester.pump();
         // スタート音のカウントダウン（約10.6秒）を早送り → GO!

@@ -178,5 +178,8 @@
   "countdownSeconds": "{seconds}秒",
   "countdownHint": "从GO开始倒数，最后3秒“哔”声提示，到0时响结束信号。不会保存成绩。",
   "countdownDone": "时间到！辛苦了",
-  "customSoundAutoFit": "与常用的比赛起跑音长度相同，已自动对准起跑信号的位置。请点“确认”试听后保存。"
+  "customSoundAutoFit": "与常用的比赛起跑音长度相同，已自动对准起跑信号的位置。请点“确认”试听后保存。",
+  "planSame": "每趟相同",
+  "planMine": "我的计划",
+  "roundNth": "第 {n} 趟"
 }

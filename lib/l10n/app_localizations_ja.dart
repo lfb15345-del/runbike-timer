@@ -603,4 +603,15 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get customSoundAutoFit =>
       'よく使われている大会のスタート音と同じ長さなので、合図の位置を自動で合わせました。「確かめる」で確認して保存してください。';
+
+  @override
+  String get planSame => 'いつも同じ';
+
+  @override
+  String get planMine => '自分のメニュー';
+
+  @override
+  String roundNth(int n) {
+    return '$n本目';
+  }
 }

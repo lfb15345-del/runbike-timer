@@ -178,5 +178,8 @@
   "countdownSeconds": "{seconds}초",
   "countdownHint": "GO 순간부터 세기 시작해 마지막 3초에 삐 소리, 0이 되면 종료 신호가 울립니다. 기록은 남지 않습니다.",
   "countdownDone": "시간 끝! 수고했어요",
-  "customSoundAutoFit": "자주 쓰이는 대회 스타트 소리와 길이가 같아서 신호 위치를 자동으로 맞췄습니다. '확인'으로 들어 보고 저장하세요."
+  "customSoundAutoFit": "자주 쓰이는 대회 스타트 소리와 길이가 같아서 신호 위치를 자동으로 맞췄습니다. '확인'으로 들어 보고 저장하세요.",
+  "planSame": "매번 같게",
+  "planMine": "내 메뉴",
+  "roundNth": "{n}번째"
 }

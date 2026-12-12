@@ -604,4 +604,15 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get customSoundAutoFit =>
       '자주 쓰이는 대회 스타트 소리와 길이가 같아서 신호 위치를 자동으로 맞췄습니다. \'확인\'으로 들어 보고 저장하세요.';
+
+  @override
+  String get planSame => '매번 같게';
+
+  @override
+  String get planMine => '내 메뉴';
+
+  @override
+  String roundNth(int n) {
+    return '$n번째';
+  }
 }

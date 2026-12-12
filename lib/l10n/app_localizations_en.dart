@@ -611,4 +611,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get customSoundAutoFit =>
       'This matches a common race start sound, so the signal point was set automatically. Tap \"Check\" to confirm, then save.';
+
+  @override
+  String get planSame => 'Same every ride';
+
+  @override
+  String get planMine => 'My plan';
+
+  @override
+  String roundNth(int n) {
+    return 'Ride $n';
+  }
 }

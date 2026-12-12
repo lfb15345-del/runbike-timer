@@ -178,5 +178,8 @@
   "countdownSeconds": "{seconds}s",
   "countdownHint": "Starts at GO. Beeps in the last 3 seconds and sounds the end signal at 0. Not saved as a record.",
   "countdownDone": "Time's up! Nice work",
-  "customSoundAutoFit": "This matches a common race start sound, so the signal point was set automatically. Tap \"Check\" to confirm, then save."
+  "customSoundAutoFit": "This matches a common race start sound, so the signal point was set automatically. Tap \"Check\" to confirm, then save.",
+  "planSame": "Same every ride",
+  "planMine": "My plan",
+  "roundNth": "Ride {n}"
 }

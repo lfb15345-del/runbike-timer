@@ -519,5 +519,15 @@
   "countdownDone": "時間です！おつかれさま",
   "@countdownDone": {},
   "customSoundAutoFit": "よく使われている大会のスタート音と同じ長さなので、合図の位置を自動で合わせました。「確かめる」で確認して保存してください。",
-  "@customSoundAutoFit": {}
+  "@customSoundAutoFit": {},
+  "planSame": "いつも同じ",
+  "planMine": "自分のメニュー",
+  "roundNth": "{n}本目",
+  "@roundNth": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

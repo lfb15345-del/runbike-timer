@@ -612,4 +612,15 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get customSoundAutoFit =>
       'Das passt zu einem üblichen Rennstartsignal, daher wurde der Signalpunkt automatisch gesetzt. Mit „Prüfen“ anhören, dann speichern.';
+
+  @override
+  String get planSame => 'Immer gleich';
+
+  @override
+  String get planMine => 'Mein Plan';
+
+  @override
+  String roundNth(int n) {
+    return 'Fahrt $n';
+  }
 }

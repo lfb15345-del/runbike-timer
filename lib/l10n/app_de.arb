@@ -178,5 +178,8 @@
   "countdownSeconds": "{seconds} s",
   "countdownHint": "Startet bei GO. Piept in den letzten 3 Sekunden und gibt bei 0 das Schlusssignal. Wird nicht als Zeit gespeichert.",
   "countdownDone": "Zeit um! Gut gemacht",
-  "customSoundAutoFit": "Das passt zu einem üblichen Rennstartsignal, daher wurde der Signalpunkt automatisch gesetzt. Mit „Prüfen“ anhören, dann speichern."
+  "customSoundAutoFit": "Das passt zu einem üblichen Rennstartsignal, daher wurde der Signalpunkt automatisch gesetzt. Mit „Prüfen“ anhören, dann speichern.",
+  "planSame": "Immer gleich",
+  "planMine": "Mein Plan",
+  "roundNth": "Fahrt {n}"
 }

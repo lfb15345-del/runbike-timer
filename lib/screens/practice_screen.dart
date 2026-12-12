@@ -10,16 +10,20 @@ import '../services/sound_service.dart';
 import '../services/app_settings.dart';
 import '../services/background_keeper.dart';
 import '../services/practice_recorder.dart';
+import '../services/interval_plan.dart';
 import '../huawei/camera_notice.dart';
 import '../china_direct/unlock_dialog.dart';
 import '../widgets/bt_offset_control.dart';
 import '../widgets/camera_wipe.dart';
+import '../widgets/interval_setup.dart';
+import '../widgets/setting_tile.dart';
 import '../widgets/select_pill.dart';
 import '../widgets/start_sound_picker.dart';
 import '../widgets/timer_text.dart';
 import '../theme.dart';
 import '../l10n/app_language.dart';
 import '../l10n/app_localizations.dart';
+import '../l10n/labels.dart';
 import 'measure_screen.dart';
 
 /// インターバル練習の状態
@@ -45,10 +49,23 @@ class _PracticeScreenState extends State<PracticeScreen>
   bool _isRecordingEnabled = false;
   final PracticeRecorder _recorder = PracticeRecorder();
 
-  // --- 練習設定 ---
-  int _sprintSec = 20;
-  int _restSec = 40;
-  int _totalRounds = 8;
+  // --- 練習メニュー ---
+  // 「いつも同じ」と「自分のメニュー」をそれぞれ覚えておき、選んでいる方で練習する
+  static const _keyMenuMine = 'practice_menu_mine';
+  static const _keySamePlan = 'practice_plan_same';
+  static const _keyMyPlan = 'practice_plan_mine';
+  bool _isMyMenu = false;
+  IntervalPlan _samePlan = IntervalPlan.same(20, 40, 8);
+  IntervalPlan _myPlan = IntervalPlan.buildUp();
+  int _selectedRound = 0; // 「自分のメニュー」でいま選んでいる本（0から数える）
+
+  /// いま使う練習メニュー
+  IntervalPlan get _plan => _isMyMenu ? _myPlan : _samePlan;
+  int get _totalRounds => _plan.count;
+
+  /// いま走っている本の、走る秒数・休む秒数
+  int get _sprintSec => _plan.runOf(_currentRound);
+  int get _restSec => _plan.restOf(_currentRound);
 
   // --- BGM設定 ---
   // デフォルトはアップテンポBGM（走行中の盛り上げと、沈黙を感じさせないため）
@@ -135,14 +152,89 @@ class _PracticeScreenState extends State<PracticeScreen>
     CustomSoundStore.load().then((_) {
       if (mounted) setState(() {});
     });
-    _loadCountUp();
+    _loadSettings();
   }
 
-  /// カウントアップ／カウントダウンの前回の選択を読み込む
-  Future<void> _loadCountUp() async {
+  /// 前回の設定（カウントアップ／ダウン、練習メニュー）を読み込む
+  Future<void> _loadSettings() async {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
-    setState(() => _isCountUp = prefs.getBool(_keyCountUp) ?? false);
+    setState(() {
+      _isCountUp = prefs.getBool(_keyCountUp) ?? false;
+      _isMyMenu = prefs.getBool(_keyMenuMine) ?? false;
+      _samePlan = IntervalPlan.load(prefs, _keySamePlan) ?? _samePlan;
+      _myPlan = IntervalPlan.load(prefs, _keyMyPlan) ?? _myPlan;
+    });
+  }
+
+  /// 練習メニューを覚えておく
+  void _savePlans() {
+    SharedPreferences.getInstance().then((prefs) {
+      prefs.setBool(_keyMenuMine, _isMyMenu);
+      _samePlan.save(prefs, _keySamePlan);
+      _myPlan.save(prefs, _keyMyPlan);
+    });
+  }
+
+  /// 「いつも同じ」⇔「自分のメニュー」
+  void _setMyMenu(bool value) {
+    setState(() {
+      _isMyMenu = value;
+      _selectedRound = _selectedRound.clamp(0, _myPlan.count - 1).toInt();
+    });
+    _savePlans();
+  }
+
+  /// 走る秒数を変える（自分のメニューは選んでいる本だけ、いつも同じは全部）
+  void _changeRun(int delta) {
+    setState(() {
+      if (_isMyMenu) {
+        _myPlan.setRound(_selectedRound,
+            run: _myPlan.runs[_selectedRound] + delta);
+      } else {
+        _samePlan = IntervalPlan.same(
+            IntervalPlan.clampSec(_samePlan.runs.first + delta),
+            _samePlan.rests.first,
+            _samePlan.count);
+      }
+    });
+    _savePlans();
+  }
+
+  /// 休む秒数を変える
+  void _changeRest(int delta) {
+    setState(() {
+      if (_isMyMenu) {
+        _myPlan.setRound(_selectedRound,
+            rest: _myPlan.rests[_selectedRound] + delta);
+      } else {
+        _samePlan = IntervalPlan.same(
+            _samePlan.runs.first,
+            IntervalPlan.clampSec(_samePlan.rests.first + delta),
+            _samePlan.count);
+      }
+    });
+    _savePlans();
+  }
+
+  /// 本数を変える
+  void _changeCount(int delta) {
+    setState(() {
+      if (_isMyMenu) {
+        _myPlan.setCount(_myPlan.count + delta);
+        // 増やしたら新しい本を選ぶ（続けて秒数を変えやすい）。減らしたら最後の本へ
+        _selectedRound = delta > 0
+            ? _myPlan.count - 1
+            : _selectedRound.clamp(0, _myPlan.count - 1).toInt();
+      } else {
+        final count = (_samePlan.count + delta)
+            .clamp(IntervalPlan.minRounds, IntervalPlan.maxRounds)
+            .toInt();
+        _samePlan = IntervalPlan.same(
+            _samePlan.runs.first, _samePlan.rests.first, count);
+      }
+    });
+    _savePlans();
   }
 
   /// カウントアップ／カウントダウンを切り替えて覚えておく
@@ -248,10 +340,13 @@ class _PracticeScreenState extends State<PracticeScreen>
 
   /// 合計時間（最後の走りのあとは休憩なしで終わる）
   String get _totalTimeDisplay {
-    final totalSec = _sprintSec * _totalRounds + _restSec * (_totalRounds - 1);
-    final min = totalSec ~/ 60;
+    final totalSec = _plan.totalSec;
+    final hour = totalSec ~/ 3600;
+    final min = (totalSec % 3600) ~/ 60;
     final sec = totalSec % 60;
-    return '$min:${sec.toString().padLeft(2, '0')}';
+    final ss = sec.toString().padLeft(2, '0');
+    if (hour > 0) return '$hour:${min.toString().padLeft(2, '0')}:$ss';
+    return '$min:$ss';
   }
 
   /// 残り秒数を表示用に変換
@@ -615,11 +710,21 @@ class _PracticeScreenState extends State<PracticeScreen>
   // ----------------------------------------
 
   Widget _buildSetup() {
+    final mine = _isMyMenu;
+    // 「自分のメニュー」では選んでいる本の秒数、「いつも同じ」では全部共通の秒数を出す
+    final round = mine ? _selectedRound : 0;
+    final runSec = _plan.runs[round];
+    final restSec = _plan.rests[round];
+    // 最後の本のあとは休まないので、「休む」は変えられない
+    final restUnused = mine && round == _plan.count - 1;
+    final step = IntervalPlan.stepSec;
+
     return Column(
       children: [
         Expanded(
+          // ふつうは1画面に収まる。文字を大きくしているときだけスクロールできる
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -628,40 +733,57 @@ class _PracticeScreenState extends State<PracticeScreen>
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('INTERVAL',
-                              style: AppTheme.labelStyle(
-                                  fontSize: 14, color: AppTheme.muted)),
-                          const SizedBox(height: 4),
-                          Text(l.intervalPractice,
-                              style: const TextStyle(
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.w900,
-                                  height: 1.2)),
-                        ],
-                      ),
+                      child: Text(l.intervalPractice,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w900,
+                              height: 1.2)),
                     ),
+                    const SizedBox(width: 8),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Text(l.total,
                             style: const TextStyle(
-                                fontSize: 12,
+                                fontSize: 11,
                                 fontWeight: FontWeight.bold,
                                 color: AppTheme.muted)),
                         Text(_totalTimeDisplay,
-                            style: AppTheme.timerStyle(fontSize: 34)),
+                            style: AppTheme.timerStyle(fontSize: 28)),
                       ],
                     ),
                   ],
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 10),
+
+                // いつも同じ / 自分のメニュー
+                SegmentedPills(
+                  compact: true,
+                  options: [
+                    SegmentOption('same', l.planSame, icon: Icons.drag_handle),
+                    SegmentOption('mine', l.planMine,
+                        icon: Icons.trending_up),
+                  ],
+                  selectedKey: mine ? 'mine' : 'same',
+                  onChanged: (key) => _setMyMenu(key == 'mine'),
+                ),
+                const SizedBox(height: 8),
+
+                // 自分のメニュー: 1本ごとの棒（押した本の秒数を下で変える）
+                if (mine) ...[
+                  RoundBars(
+                    plan: _myPlan,
+                    selectedIndex: _selectedRound,
+                    onSelect: (i) => setState(() => _selectedRound = i),
+                  ),
+                  const SizedBox(height: 8),
+                ],
 
                 // 走る・休む・回数
                 Container(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  padding: const EdgeInsets.symmetric(vertical: 8),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(20),
@@ -670,36 +792,56 @@ class _PracticeScreenState extends State<PracticeScreen>
                   child: Row(
                     children: [
                       Expanded(
-                        child: _stepper(l.ride, _sprintSec, l.unitSec, onMinus: () {
-                          if (_sprintSec > 5) setState(() => _sprintSec -= 5);
-                        }, onPlus: () {
-                          if (_sprintSec < 60) setState(() => _sprintSec += 5);
-                        }),
+                        child: _stepper(
+                          mine ? '${l.roundNth(round + 1)} ${l.ride}' : l.ride,
+                          '$runSec',
+                          l.unitSec,
+                          onMinus: runSec > IntervalPlan.minSec
+                              ? () => _changeRun(-step)
+                              : null,
+                          onPlus: runSec < IntervalPlan.maxSec
+                              ? () => _changeRun(step)
+                              : null,
+                        ),
                       ),
                       Container(width: 1, height: 72, color: AppTheme.line),
                       Expanded(
-                        child: _stepper(l.rest, _restSec, l.unitSec, onMinus: () {
-                          if (_restSec > 5) setState(() => _restSec -= 5);
-                        }, onPlus: () {
-                          if (_restSec < 120) setState(() => _restSec += 5);
-                        }),
+                        child: _stepper(
+                          l.rest,
+                          restUnused ? '–' : '$restSec',
+                          restUnused ? '' : l.unitSec,
+                          onMinus: !restUnused && restSec > IntervalPlan.minSec
+                              ? () => _changeRest(-step)
+                              : null,
+                          onPlus: !restUnused && restSec < IntervalPlan.maxSec
+                              ? () => _changeRest(step)
+                              : null,
+                        ),
                       ),
                       Container(width: 1, height: 72, color: AppTheme.line),
                       Expanded(
-                        child: _stepper(l.rounds, _totalRounds, l.unitTimes, onMinus: () {
-                          if (_totalRounds > 1) setState(() => _totalRounds--);
-                        }, onPlus: () {
-                          if (_totalRounds < 20) setState(() => _totalRounds++);
-                        }),
+                        child: _stepper(
+                          l.rounds,
+                          '${_plan.count}',
+                          l.unitTimes,
+                          onMinus: _plan.count > IntervalPlan.minRounds
+                              ? () => _changeCount(-1)
+                              : null,
+                          onPlus: _plan.count < IntervalPlan.maxRounds
+                              ? () => _changeCount(1)
+                              : null,
+                        ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 12),
 
-                // 練習メニューの帯（黒 = 走る / グレー = 休む）
-                _buildPlanStrip(),
-                const SizedBox(height: 14),
+                // 練習メニューの帯（黒 = 走る / グレー = 休む）。自分のメニューは上の棒で見える
+                if (!mine) ...[
+                  const SizedBox(height: 10),
+                  PlanStrip(plan: _samePlan),
+                ],
+                const SizedBox(height: 12),
 
                 // 数字の出し方（計測タブと同じ切り替え）
                 SegmentedPills(
@@ -713,79 +855,45 @@ class _PracticeScreenState extends State<PracticeScreen>
                   selectedKey: _isCountUp ? 'up' : 'down',
                   onChanged: (key) => _setCountUp(key == 'up'),
                 ),
-                const SizedBox(height: 14),
-
-                // スタート音（「自分の音」も選べる。BMXは待ち時間が毎回変わるので練習では使わない）
-                Text(l.startSound,
-                    style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.muted)),
-                const SizedBox(height: 8),
-                StartSoundPicker(
-                  selected: _selectedSound,
-                  includeBmx: false,
-                  onChanged: (sound) {
-                    if (mounted) setState(() => _selectedSound = sound);
-                  },
-                ),
-                const SizedBox(height: 8),
-
-                // BGM設定
-                Text(l.runBgm,
-                    style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.muted)),
-                const SizedBox(height: 8),
-                SegmentedPills(
-                  options: [
-                    SegmentOption('none', l.bgmOff, icon: Icons.volume_off),
-                    SegmentOption('metronome', l.bgmMetronome,
-                        icon: Icons.music_note),
-                    SegmentOption('upbeat', l.bgmUpbeat,
-                        icon: Icons.audiotrack),
-                  ],
-                  selectedKey: _bgmType,
-                  onChanged: (key) => setState(() => _bgmType = key),
-                ),
-                // メトロノームBPMスライダー
-                if (_bgmType == 'metronome')
-                  Row(
-                    children: [
-                      Text('BPM',
-                          style: AppTheme.labelStyle(
-                              fontSize: 14, color: AppTheme.muted)),
-                      Expanded(
-                        child: Slider(
-                          value: _metronomeBpm.toDouble(),
-                          min: 150,
-                          max: 300,
-                          divisions: 30,
-                          label: '$_metronomeBpm',
-                          onChanged: (v) =>
-                              setState(() => _metronomeBpm = v.round()),
-                        ),
-                      ),
-                      SizedBox(
-                        width: 44,
-                        child: Text('$_metronomeBpm',
-                            textAlign: TextAlign.right,
-                            style: AppTheme.timerStyle(fontSize: 24)),
-                      ),
-                    ],
-                  ),
                 const SizedBox(height: 12),
-                const Divider(height: 1),
+
+                // スタート音・走行中BGM（押すと下から選び直す窓が出る）
+                Row(
+                  children: [
+                    Expanded(
+                      child: SettingTile(
+                        label: l.startSound,
+                        value: _startSoundLabel,
+                        icon: Icons.campaign,
+                        onTap: _openStartSoundSheet,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: SettingTile(
+                        label: l.runBgm,
+                        value: _bgmLabel,
+                        icon: _bgmType == 'none'
+                            ? Icons.volume_off
+                            : Icons.music_note,
+                        onTap: _openBgmSheet,
+                      ),
+                    ),
+                  ],
+                ),
 
                 // 録画（走る区間ごとに1本ずつ写真アプリへ。Web版は非対応）
                 if (!kIsWeb) ...[
+                  const SizedBox(height: 4),
                   Row(
                     children: [
+                      const SizedBox(width: 4),
                       const Icon(Icons.videocam, size: 20),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(l.recordEachRide,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                                 fontSize: 15, fontWeight: FontWeight.w600)),
                       ),
@@ -795,11 +903,7 @@ class _PracticeScreenState extends State<PracticeScreen>
                       ),
                     ],
                   ),
-                  const Divider(height: 1),
                 ],
-                const SizedBox(height: 10),
-                // Bluetooth遅延補正（計測タブと共有、共通ウィジェット）
-                BtOffsetControl(onChanged: () => setState(() {})),
               ],
             ),
           ),
@@ -823,86 +927,152 @@ class _PracticeScreenState extends State<PracticeScreen>
     );
   }
 
-  /// 設定の増減コントロール（大きな数字 + −/＋ボタン）
-  Widget _stepper(
-    String label,
-    int value,
-    String unit, {
-    required VoidCallback onMinus,
-    required VoidCallback onPlus,
-  }) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(label,
-            style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: AppTheme.muted)),
-        const SizedBox(height: 2),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            Text('$value', style: AppTheme.timerStyle(fontSize: 46)),
-            const SizedBox(width: 2),
-            Text(unit,
-                style:
-                    const TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _roundIconButton(Icons.remove, onMinus),
-            const SizedBox(width: 8),
-            _roundIconButton(Icons.add, onPlus),
-          ],
-        ),
-      ],
-    );
+  /// スタート音の枠に出す名前
+  String get _startSoundLabel => _selectedSound.key == SoundConfig.customKey
+      ? l.soundCustom
+      : Labels.startSound(l, _selectedSound.key);
+
+  /// 走行中BGMの枠に出す名前
+  String get _bgmLabel {
+    switch (_bgmType) {
+      case 'none':
+        return l.bgmOff;
+      case 'metronome':
+        return '${l.bgmMetronome} $_metronomeBpm';
+      default:
+        return l.bgmUpbeat;
+    }
   }
 
-  Widget _roundIconButton(IconData icon, VoidCallback onTap) {
-    return Material(
-      color: AppTheme.paper,
-      shape: const CircleBorder(side: BorderSide(color: AppTheme.line)),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: SizedBox(
-          width: 36,
-          height: 36,
-          child: Icon(icon, size: 20, color: AppTheme.ink),
-        ),
+  /// スタート音を選び直す窓（BT補正もここ。音のずれ直しなので）
+  void _openStartSoundSheet() {
+    showSettingSheet(
+      context,
+      title: l.startSound,
+      builder: (context, setSheetState) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          StartSoundPicker(
+            selected: _selectedSound,
+            includeBmx: false,
+            onChanged: (sound) {
+              if (mounted) setState(() => _selectedSound = sound);
+              setSheetState(() {});
+            },
+          ),
+          BtOffsetControl(onChanged: () {
+            if (mounted) setState(() {});
+            setSheetState(() {});
+          }),
+        ],
       ),
     );
   }
 
-  /// 練習メニュー全体を1本の帯で見せる（黒 = 走る / グレー = 休む）
-  Widget _buildPlanStrip() {
-    final segments = <Widget>[];
-    for (var i = 0; i < _totalRounds; i++) {
-      segments.add(Expanded(
-        flex: _sprintSec,
-        child: Container(height: 12, color: AppTheme.ink),
-      ));
-      if (i < _totalRounds - 1) {
-        segments.add(Expanded(
-          flex: _restSec,
-          child: Container(
-            height: 12,
-            margin: const EdgeInsets.symmetric(horizontal: 1),
-            color: AppTheme.line,
+  /// 走行中BGMを選び直す窓
+  void _openBgmSheet() {
+    showSettingSheet(
+      context,
+      title: l.runBgm,
+      builder: (context, setSheetState) {
+        void update(VoidCallback change) {
+          if (mounted) setState(change);
+          setSheetState(() {});
+        }
+
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SegmentedPills(
+              options: [
+                SegmentOption('none', l.bgmOff, icon: Icons.volume_off),
+                SegmentOption('metronome', l.bgmMetronome,
+                    icon: Icons.music_note),
+                SegmentOption('upbeat', l.bgmUpbeat, icon: Icons.audiotrack),
+              ],
+              selectedKey: _bgmType,
+              onChanged: (key) => update(() => _bgmType = key),
+            ),
+            // メトロノームの速さ
+            if (_bgmType == 'metronome')
+              Row(
+                children: [
+                  Text('BPM',
+                      style: AppTheme.labelStyle(
+                          fontSize: 14, color: AppTheme.muted)),
+                  Expanded(
+                    child: Slider(
+                      value: _metronomeBpm.toDouble(),
+                      min: 150,
+                      max: 300,
+                      divisions: 30,
+                      label: '$_metronomeBpm',
+                      onChanged: (v) =>
+                          update(() => _metronomeBpm = v.round()),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 44,
+                    child: Text('$_metronomeBpm',
+                        textAlign: TextAlign.right,
+                        style: AppTheme.timerStyle(fontSize: 24)),
+                  ),
+                ],
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// 設定の増減コントロール（大きな数字 + −/＋ボタン。押し続けると速く進む）
+  Widget _stepper(
+    String label,
+    String value,
+    String unit, {
+    required VoidCallback? onMinus,
+    required VoidCallback? onPlus,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(label,
+                maxLines: 1,
+                style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.muted)),
           ),
-        ));
-      }
-    }
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(6),
-      child: Row(children: segments),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(value, style: AppTheme.timerStyle(fontSize: 40)),
+                const SizedBox(width: 2),
+                Text(unit,
+                    style: const TextStyle(
+                        fontSize: 13, fontWeight: FontWeight.bold)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 6),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              RepeatIconButton(icon: Icons.remove, onTap: onMinus),
+              const SizedBox(width: 8),
+              RepeatIconButton(icon: Icons.add, onTap: onPlus),
+            ],
+          ),
+        ],
+      ),
     );
   }
 

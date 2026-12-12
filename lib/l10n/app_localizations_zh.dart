@@ -600,6 +600,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get customSoundAutoFit => '与常用的比赛起跑音长度相同，已自动对准起跑信号的位置。请点“确认”试听后保存。';
+
+  @override
+  String get planSame => '每趟相同';
+
+  @override
+  String get planMine => '我的计划';
+
+  @override
+  String roundNth(int n) {
+    return '第 $n 趟';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1198,4 +1209,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get customSoundAutoFit => '與常用的比賽起跑音長度相同，已自動對準起跑信號的位置。請按「確認」試聽後儲存。';
+
+  @override
+  String get planSame => '每趟相同';
+
+  @override
+  String get planMine => '我的計畫';
+
+  @override
+  String roundNth(int n) {
+    return '第 $n 趟';
+  }
 }

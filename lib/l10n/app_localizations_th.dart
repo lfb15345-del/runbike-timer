@@ -609,4 +609,15 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get customSoundAutoFit =>
       'ไฟล์นี้ยาวเท่ากับเสียงปล่อยตัวที่ใช้กันทั่วไปในการแข่งขัน จึงตั้งจุดสัญญาณให้อัตโนมัติแล้ว กด \"ตรวจสอบ\" เพื่อฟังแล้วบันทึก';
+
+  @override
+  String get planSame => 'เท่ากันทุกรอบ';
+
+  @override
+  String get planMine => 'แผนของฉัน';
+
+  @override
+  String roundNth(int n) {
+    return 'รอบที่ $n';
+  }
 }
