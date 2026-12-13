@@ -620,4 +620,10 @@ class AppLocalizationsTh extends AppLocalizations {
   String roundNth(int n) {
     return 'รอบที่ $n';
   }
+
+  @override
+  String get voiceCountdown => 'เสียงนับถอยหลัง';
+
+  @override
+  String get voiceOff => 'ปิด';
 }

@@ -614,4 +614,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String roundNth(int n) {
     return '$n本目';
   }
+
+  @override
+  String get voiceCountdown => '読み上げ';
+
+  @override
+  String get voiceOff => 'なし';
 }

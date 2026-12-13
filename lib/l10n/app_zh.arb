@@ -181,5 +181,7 @@
   "customSoundAutoFit": "与常用的比赛起跑音长度相同，已自动对准起跑信号的位置。请点“确认”试听后保存。",
   "planSame": "每趟相同",
   "planMine": "我的计划",
-  "roundNth": "第 {n} 趟"
+  "roundNth": "第 {n} 趟",
+  "voiceCountdown": "语音倒计时",
+  "voiceOff": "关闭"
 }

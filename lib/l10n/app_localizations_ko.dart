@@ -615,4 +615,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String roundNth(int n) {
     return '$n번째';
   }
+
+  @override
+  String get voiceCountdown => '음성 카운트다운';
+
+  @override
+  String get voiceOff => '끄기';
 }

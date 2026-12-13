@@ -181,5 +181,7 @@
   "customSoundAutoFit": "Das passt zu einem üblichen Rennstartsignal, daher wurde der Signalpunkt automatisch gesetzt. Mit „Prüfen“ anhören, dann speichern.",
   "planSame": "Immer gleich",
   "planMine": "Mein Plan",
-  "roundNth": "Fahrt {n}"
+  "roundNth": "Fahrt {n}",
+  "voiceCountdown": "Sprach-Countdown",
+  "voiceOff": "Aus"
 }

@@ -11,6 +11,7 @@ import '../services/app_settings.dart';
 import '../services/background_keeper.dart';
 import '../services/practice_recorder.dart';
 import '../services/interval_plan.dart';
+import '../services/voice_countdown.dart';
 import '../huawei/camera_notice.dart';
 import '../china_direct/unlock_dialog.dart';
 import '../widgets/bt_offset_control.dart';
@@ -20,6 +21,7 @@ import '../widgets/setting_tile.dart';
 import '../widgets/select_pill.dart';
 import '../widgets/start_sound_picker.dart';
 import '../widgets/timer_text.dart';
+import '../widgets/voice_picker.dart';
 import '../theme.dart';
 import '../l10n/app_language.dart';
 import '../l10n/app_localizations.dart';
@@ -457,11 +459,18 @@ class _PracticeScreenState extends State<PracticeScreen>
     }
   }
 
-  /// ラスト3秒は、1秒ごとに数字を弾ませて手にも軽く振動を返す
+  /// ラスト3秒は、1秒ごとに数字を弾ませて手にも軽く振動を返す。
+  /// 声のカウントダウンを使うときは、数字が変わるたびに声で読む
+  /// （区間が始まった瞬間と、休憩中にスタート音が鳴り始めてからは読まない＝音がかぶるので）
   void _beatOnLastSeconds(int remainingMs) {
     final wholeSec = (remainingMs / 1000).ceil();
     if (wholeSec == _lastBeatSec) return;
+    final isFirst = _lastBeatSec == -1;
     _lastBeatSec = wholeSec;
+    final startSoundPlaying = _phase == PracticePhase.rest && _startCueFired;
+    if (!isFirst && !_isCountUp && !startSoundPlaying) {
+      VoiceCountdown.say(wholeSec);
+    }
     if (wholeSec <= 3) {
       _beatController.forward(from: 0);
       HapticFeedback.selectionClick();
@@ -843,17 +852,27 @@ class _PracticeScreenState extends State<PracticeScreen>
                 ],
                 const SizedBox(height: 12),
 
-                // 数字の出し方（計測タブと同じ切り替え）
-                SegmentedPills(
-                  compact: true,
-                  options: [
-                    SegmentOption('up', l.timerCountUp,
-                        icon: Icons.arrow_upward),
-                    SegmentOption('down', l.timerCountDown,
-                        icon: Icons.arrow_downward),
+                // 数字の出し方（計測タブと同じ切り替え）。カウントダウンのときは横に声のボタン
+                Row(
+                  children: [
+                    Expanded(
+                      child: SegmentedPills(
+                        compact: true,
+                        options: [
+                          SegmentOption('up', l.timerCountUp,
+                              icon: Icons.arrow_upward),
+                          SegmentOption('down', l.timerCountDown,
+                              icon: Icons.arrow_downward),
+                        ],
+                        selectedKey: _isCountUp ? 'up' : 'down',
+                        onChanged: (key) => _setCountUp(key == 'up'),
+                      ),
+                    ),
+                    if (!_isCountUp) ...[
+                      const SizedBox(width: 8),
+                      const VoiceButton(),
+                    ],
                   ],
-                  selectedKey: _isCountUp ? 'up' : 'down',
-                  onChanged: (key) => _setCountUp(key == 'up'),
                 ),
                 const SizedBox(height: 12),
 

@@ -13,6 +13,7 @@ import '../services/custom_sound_store.dart';
 import '../services/review_prompter.dart';
 import '../services/web_camera_service.dart';
 import '../services/video_saver.dart';
+import '../services/voice_countdown.dart';
 import '../huawei/camera_notice.dart';
 import '../china_direct/unlock_dialog.dart';
 import '../widgets/bt_offset_control.dart';
@@ -22,6 +23,7 @@ import '../widgets/select_pill.dart';
 import '../widgets/setting_tile.dart';
 import '../widgets/start_sound_picker.dart';
 import '../widgets/timer_text.dart';
+import '../widgets/voice_picker.dart';
 import '../theme.dart';
 import '../l10n/app_language.dart';
 import '../l10n/app_localizations.dart';
@@ -502,12 +504,19 @@ class _MeasureScreenState extends State<MeasureScreen>
     });
   }
 
-  /// カウントダウンの残り3・2・1秒で「ピッ」と鳴らす
-  /// （画面を見ていなくても、もうすぐ終わりだと分かるように）
+  /// カウントダウンの残り時間を音で知らせる（画面を見ていなくても分かるように）
+  /// - 声のカウントダウンを使うとき: 数字が変わるたびに声で読む
+  /// - 使わないとき: 残り3・2・1秒で「ピッ」と鳴らす
   void _beepOnLastSeconds(int remainingMs) {
     final wholeSec = (remainingMs + 999) ~/ 1000; // 画面の表示と同じ切り上げ
     if (wholeSec == _lastBeepSec) return;
+    final isFirst = _lastBeepSec == -1; // 走り出した瞬間（GO!と重なるので読まない）
     _lastBeepSec = wholeSec;
+    if (VoiceCountdown.language != null) {
+      if (!isFirst) VoiceCountdown.say(wholeSec);
+      if (wholeSec <= 3) HapticFeedback.selectionClick();
+      return;
+    }
     if (wholeSec <= 3) {
       SoundService.playBeep();
       HapticFeedback.selectionClick();
@@ -1013,16 +1022,28 @@ class _MeasureScreenState extends State<MeasureScreen>
         const SizedBox(height: 8),
 
         // --- タイマーの種類: カウントアップ（タイムを記録）/ カウントダウン（練習用） ---
-        SegmentedPills(
-          compact: true,
-          options: [
-            SegmentOption('up', l.timerCountUp, icon: Icons.arrow_upward),
-            SegmentOption('down', l.timerCountDown,
-                icon: Icons.arrow_downward),
+        // カウントダウンのときは、横に声のカウントダウンのボタンを出す
+        Row(
+          children: [
+            Expanded(
+              child: SegmentedPills(
+                compact: true,
+                options: [
+                  SegmentOption('up', l.timerCountUp,
+                      icon: Icons.arrow_upward),
+                  SegmentOption('down', l.timerCountDown,
+                      icon: Icons.arrow_downward),
+                ],
+                selectedKey: _isCountdownMode ? 'down' : 'up',
+                // （お知らせを下に出すとSTARTボタンに重なって押せないので、ここでは出さない）
+                onChanged: (key) => _setCountdown(mode: key == 'down'),
+              ),
+            ),
+            if (_isCountdownMode) ...[
+              const SizedBox(width: 8),
+              const VoiceButton(),
+            ],
           ],
-          selectedKey: _isCountdownMode ? 'down' : 'up',
-          // （お知らせを下に出すとSTARTボタンに重なって押せないので、ここでは出さない）
-          onChanged: (key) => _setCountdown(mode: key == 'down'),
         ),
 
         // --- 中央: タイム（直前の記録が残る）。画面が狭ければ自動で縮む ---

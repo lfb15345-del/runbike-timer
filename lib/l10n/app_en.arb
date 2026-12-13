@@ -181,5 +181,7 @@
   "customSoundAutoFit": "This matches a common race start sound, so the signal point was set automatically. Tap \"Check\" to confirm, then save.",
   "planSame": "Same every ride",
   "planMine": "My plan",
-  "roundNth": "Ride {n}"
+  "roundNth": "Ride {n}",
+  "voiceCountdown": "Voice countdown",
+  "voiceOff": "Off"
 }

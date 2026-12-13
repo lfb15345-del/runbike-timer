@@ -13,6 +13,7 @@ import 'services/web_audio_service.dart';
 import 'services/sound_service.dart';
 import 'services/app_settings.dart';
 import 'services/background_keeper.dart';
+import 'services/voice_countdown.dart';
 import 'services/web_camera_service.dart';
 import 'constants/store_config.dart';
 import 'china_direct/trial_manager.dart';
@@ -30,6 +31,8 @@ void main() async {
   await TrialManager.init();
   // 音の基本設定（ほかのアプリの音と共存・裏に回っても鳴らせる）
   await BackgroundKeeper.init();
+  // 声のカウントダウンの言語（まだ選んでいなければアプリの言語に合わせる）
+  await VoiceCountdown.load();
   runApp(const RunbikeApp());
 }
 

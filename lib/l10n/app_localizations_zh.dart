@@ -611,6 +611,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String roundNth(int n) {
     return '第 $n 趟';
   }
+
+  @override
+  String get voiceCountdown => '语音倒计时';
+
+  @override
+  String get voiceOff => '关闭';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1220,4 +1226,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String roundNth(int n) {
     return '第 $n 趟';
   }
+
+  @override
+  String get voiceCountdown => '語音倒數';
+
+  @override
+  String get voiceOff => '關閉';
 }

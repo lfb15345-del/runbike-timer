@@ -622,4 +622,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String roundNth(int n) {
     return 'Ride $n';
   }
+
+  @override
+  String get voiceCountdown => 'Voice countdown';
+
+  @override
+  String get voiceOff => 'Off';
 }

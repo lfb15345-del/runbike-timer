@@ -15,6 +15,7 @@ class SoundService {
   static final AudioPlayer _tickPlayer = AudioPlayer();
   static final AudioPlayer _refWhistlePlayer = AudioPlayer();
   static final AudioPlayer _beepPlayer = AudioPlayer();
+  static final AudioPlayer _voicePlayer = AudioPlayer();
   static const String _refWhistleAsset = 'sounds/ref_whistle.wav';
   static const String _beepAsset = 'sounds/beep.wav';
   static Timer? _metronomeTimer;
@@ -149,6 +150,28 @@ class SoundService {
     }
   }
 
+  /// 声のカウントダウンの数字を1つ読む（[assetPath] 例: 'voice/ja/10.mp3'）
+  /// BGMを止めても切れないよう、専用のプレイヤーで鳴らす
+  static void playVoice(String assetPath) {
+    if (kIsWeb) {
+      // Web版の効果音は assets/sounds/ から読むので、1つ上に戻って voice/ を指す
+      WebAudioService.playEffect('../$assetPath');
+    } else {
+      _voicePlayer.stop().then((_) => _voicePlayer.play(AssetSource(assetPath)));
+    }
+  }
+
+  /// 声のカウントダウンの音を前もって読み込む（鳴らすときに遅れないように）
+  static void preloadVoices(List<String> assetPaths) {
+    if (kIsWeb) {
+      for (final path in assetPaths) {
+        WebAudioService.preloadSound('../$path');
+      }
+    } else {
+      _voicePlayer.audioCache.loadAll(assetPaths).catchError((_) => <Uri>[]);
+    }
+  }
+
   /// 審判ホイッスル「ピーーッ」（計測とは無関係にいつでも鳴らせる）
   /// 他の音（BGM・スタート音）は止めずに重ねて鳴らす
   static void playRefereeWhistle() {
@@ -269,6 +292,7 @@ class SoundService {
       _bgmPlayer.stop();
       _tickPlayer.stop();
       _beepPlayer.stop();
+      _voicePlayer.stop();
     }
   }
 }

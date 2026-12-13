@@ -1198,6 +1198,18 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'{n}本目'**
   String roundNth(int n);
+
+  /// 声のカウントダウン（残り秒数を声で読む）を選ぶ窓の題名
+  ///
+  /// In ja, this message translates to:
+  /// **'読み上げ'**
+  String get voiceCountdown;
+
+  /// 声のカウントダウンを使わない
+  ///
+  /// In ja, this message translates to:
+  /// **'なし'**
+  String get voiceOff;
 }
 
 class _AppLocalizationsDelegate
