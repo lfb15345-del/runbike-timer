@@ -91,6 +91,14 @@ class CustomSoundStore {
     return current ?? sound;
   }
 
+  /// 前回選んだスタート音を key から戻す（アプリを開き直したとき用）。
+  /// 「自分の音」は load() で読み込んだものを使う（無くなっていたら基本音）
+  static StartSound restore(String? key) {
+    if (key == null) return SoundConfig.basic;
+    if (key == SoundConfig.customKey) return current ?? SoundConfig.basic;
+    return SoundConfig.byKey(key);
+  }
+
   /// 「自分の音」のスタート音を組み立てる
   static StartSound build(String filePath, int goMs, int durationMs) {
     return StartSound(

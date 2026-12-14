@@ -621,4 +621,15 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get voiceOff => '끄기';
+
+  @override
+  String updateAvailable(String version) {
+    return '새 버전이 나왔습니다 ($version)';
+  }
+
+  @override
+  String get updateLater => '나중에';
+
+  @override
+  String get updateDownload => '다운로드';
 }

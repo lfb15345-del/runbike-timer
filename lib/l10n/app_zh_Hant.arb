@@ -183,5 +183,8 @@
   "planMine": "我的計畫",
   "roundNth": "第 {n} 趟",
   "voiceCountdown": "語音倒數",
-  "voiceOff": "關閉"
+  "voiceOff": "關閉",
+  "updateAvailable": "有新版本 {version}",
+  "updateLater": "以後再說",
+  "updateDownload": "下載"
 }

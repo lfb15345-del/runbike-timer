@@ -617,6 +617,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get voiceOff => '关闭';
+
+  @override
+  String updateAvailable(String version) {
+    return '有新版本 $version';
+  }
+
+  @override
+  String get updateLater => '以后再说';
+
+  @override
+  String get updateDownload => '下载';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -1232,4 +1243,15 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get voiceOff => '關閉';
+
+  @override
+  String updateAvailable(String version) {
+    return '有新版本 $version';
+  }
+
+  @override
+  String get updateLater => '以後再說';
+
+  @override
+  String get updateDownload => '下載';
 }

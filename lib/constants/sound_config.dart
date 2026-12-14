@@ -128,4 +128,8 @@ class MeasureBgmConfig {
 
   /// 画面に並べる順
   static const all = [none, speed, rock, bit8];
+
+  /// key から曲を引く（見つからなければ「なし」）
+  static MeasureBgm byKey(String? key) =>
+      all.firstWhere((b) => b.key == key, orElse: () => none);
 }

@@ -626,4 +626,15 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get voiceOff => 'ปิด';
+
+  @override
+  String updateAvailable(String version) {
+    return 'มีเวอร์ชันใหม่ $version';
+  }
+
+  @override
+  String get updateLater => 'ไว้ทีหลัง';
+
+  @override
+  String get updateDownload => 'ดาวน์โหลด';
 }

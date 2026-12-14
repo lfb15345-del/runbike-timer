@@ -620,4 +620,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get voiceOff => 'なし';
+
+  @override
+  String updateAvailable(String version) {
+    return '新しい版 $version があります';
+  }
+
+  @override
+  String get updateLater => 'あとで';
+
+  @override
+  String get updateDownload => 'ダウンロード';
 }

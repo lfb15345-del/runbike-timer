@@ -63,6 +63,10 @@ class _MeasureScreenState extends State<MeasureScreen>
   // 選択中の計測中BGM（走行の疾走感演出。デフォルトはなし）
   MeasureBgm _selectedBgm = MeasureBgmConfig.none;
 
+  // 選んだスタート音・BGMを覚えておく場所（アプリを開き直しても同じ音にする）
+  static const _keyStartSound = 'measure_start_sound';
+  static const _keyBgm = 'measure_bgm';
+
   // タイマー関連
   Timer? _timer;
   DateTime? _measureStartTime;
@@ -117,10 +121,8 @@ class _MeasureScreenState extends State<MeasureScreen>
     _loadChildren();
     _initCameras();
     SoundService.preloadStartSounds();
-    // 「自分の音」を設定済みなら読み込んでおく（ボタンを押したときすぐ使えるように）
-    CustomSoundStore.load().then((_) {
-      if (mounted) setState(() {});
-    });
+    // 「自分の音」を設定済みなら読み込んでから、前回選んだスタート音・BGMに戻す
+    CustomSoundStore.load().then((_) => _loadSoundChoice());
     _loadCountdownSetting();
     AppSettings.currentTab.addListener(_onTabChanged);
   }
@@ -133,6 +135,25 @@ class _MeasureScreenState extends State<MeasureScreen>
       _isCountdownMode = prefs.getBool(_keyCountdownMode) ?? false;
       _countdownSec =
           CountdownLength.clamp(prefs.getInt(_keyCountdownSec) ?? 60);
+    });
+  }
+
+  /// 前回選んだスタート音・走行中BGMを読み込む（「自分の音」を読み込んだあとに呼ぶ）
+  Future<void> _loadSoundChoice() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      _selectedSound =
+          CustomSoundStore.restore(prefs.getString(_keyStartSound));
+      _selectedBgm = MeasureBgmConfig.byKey(prefs.getString(_keyBgm));
+    });
+  }
+
+  /// 選んだスタート音・走行中BGMを、次に開いたときのために覚えておく
+  void _saveSoundChoice() {
+    SharedPreferences.getInstance().then((prefs) {
+      prefs.setString(_keyStartSound, _selectedSound.key);
+      prefs.setString(_keyBgm, _selectedBgm.key);
     });
   }
 
@@ -1182,6 +1203,7 @@ class _MeasureScreenState extends State<MeasureScreen>
             selected: _selectedSound,
             onChanged: (sound) {
               if (mounted) setState(() => _selectedSound = sound);
+              _saveSoundChoice();
               setSheetState(() {});
             },
           ),
@@ -1206,9 +1228,9 @@ class _MeasureScreenState extends State<MeasureScreen>
         selectedKey: _selectedBgm.key,
         onChanged: (key) {
           if (mounted) {
-            setState(() => _selectedBgm =
-                MeasureBgmConfig.all.firstWhere((b) => b.key == key));
+            setState(() => _selectedBgm = MeasureBgmConfig.byKey(key));
           }
+          _saveSoundChoice();
           setSheetState(() {});
         },
       ),

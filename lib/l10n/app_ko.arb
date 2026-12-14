@@ -183,5 +183,8 @@
   "planMine": "내 메뉴",
   "roundNth": "{n}번째",
   "voiceCountdown": "음성 카운트다운",
-  "voiceOff": "끄기"
+  "voiceOff": "끄기",
+  "updateAvailable": "새 버전이 나왔습니다 ({version})",
+  "updateLater": "나중에",
+  "updateDownload": "다운로드"
 }

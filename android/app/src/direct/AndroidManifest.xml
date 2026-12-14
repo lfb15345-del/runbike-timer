@@ -1,0 +1,4 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 直接配布のAPK（中国向け）だけ: 新しい版が出たかを確かめるためにネットを使う（build.gradle.kts の rb-direct-apk） -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+</manifest>

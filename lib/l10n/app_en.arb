@@ -183,5 +183,8 @@
   "planMine": "My plan",
   "roundNth": "Ride {n}",
   "voiceCountdown": "Voice countdown",
-  "voiceOff": "Off"
+  "voiceOff": "Off",
+  "updateAvailable": "New version {version} is available",
+  "updateLater": "Later",
+  "updateDownload": "Download"
 }

@@ -183,5 +183,8 @@
   "planMine": "Mein Plan",
   "roundNth": "Fahrt {n}",
   "voiceCountdown": "Sprach-Countdown",
-  "voiceOff": "Aus"
+  "voiceOff": "Aus",
+  "updateAvailable": "Neue Version {version} verfügbar",
+  "updateLater": "Später",
+  "updateDownload": "Herunterladen"
 }

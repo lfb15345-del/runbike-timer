@@ -14,6 +14,7 @@ import 'services/sound_service.dart';
 import 'services/app_settings.dart';
 import 'services/background_keeper.dart';
 import 'services/voice_countdown.dart';
+import 'services/update_checker.dart';
 import 'services/web_camera_service.dart';
 import 'constants/store_config.dart';
 import 'china_direct/trial_manager.dart';
@@ -186,6 +187,12 @@ class _HomePageState extends State<HomePage> {
     // タイマーアプリなので、アプリを開いている間は画面をスリープさせない
     // （バックグラウンドに回るとOSが自動で解除するので電池の心配は不要）
     WakelockPlus.enable();
+    // 直接配布のAPK（中国向け）だけ: 新しい版が出ていれば知らせる
+    if (UpdateChecker.isEnabled) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) UpdateChecker.checkAndNotify(context);
+      });
+    }
   }
 
   @override

@@ -62,7 +62,7 @@ git reset -q --hard origin/master
 
 if ($FromWorkingTree) {
     Write-Output '手元の変更も入れて中国直接配布APKをビルドします'
-    foreach ($sub in @('lib', 'android\app\src\main\res', 'assets')) {
+    foreach ($sub in @('lib', 'android\app\src\main\res', 'android\app\src\direct', 'assets')) {
         robocopy "$srcDir\$sub" "$buildDir\$sub" /MIR /NFL /NDL /NJH /NJS /NP | Out-Null
         if ($LASTEXITCODE -ge 8) { throw "コピーに失敗しました: $sub" }
     }
@@ -74,6 +74,11 @@ if ($FromWorkingTree) {
 if ($TargetPlatform -eq 'android-arm64' -and
     -not (Select-String -Path "$buildDir\android\app\build.gradle.kts" -Pattern 'rb-only-arm64' -Quiet)) {
     throw 'android\app\build.gradle.kts に rb-only-arm64 の設定がありません（-FromWorkingTree を付けるか、設定をコミットしてください）'
+}
+# 新しい版のお知らせに使うネットの許可（rb-direct-apk）が入っているか
+if (-not (Select-String -Path "$buildDir\android\app\build.gradle.kts" -Pattern 'rb-direct-apk' -Quiet) -or
+    -not (Test-Path "$buildDir\android\app\src\direct\AndroidManifest.xml")) {
+    throw '新しい版のお知らせの設定（rb-direct-apk・src\direct）がありません（-FromWorkingTree を付けるか、設定をコミットしてください）'
 }
 
 $wanted = (Select-String -Path pubspec.yaml -Pattern '^version:\s*([0-9.]+)\+(\d+)').Matches[0]
@@ -93,7 +98,9 @@ try {
         'build', 'apk', '--release',
         '--dart-define=STORE=china_direct',
         "--dart-define=UNLOCK_SECRET=$unlockSecret",
-        "--dart-define=CHECKOUT_URL=$checkoutUrl"
+        "--dart-define=CHECKOUT_URL=$checkoutUrl",
+        # 新しい版が出たかを確かめるためにネットを使う許可を足す（build.gradle.kts を参照）
+        '-P', 'rb-direct-apk=true'
     )
     # --split-per-abi は versionCode を書き換えてしまう（後の更新で入れ直せなくなる）ので使わない
     if ($TargetPlatform -ne '') { $buildArgs += @('--target-platform', $TargetPlatform) }
@@ -107,6 +114,13 @@ finally {
 }
 
 $apk = Join-Path $buildDir 'build\app\outputs\flutter-apk\app-release.apk'
+
+# ネットの許可が入ったか確かめる（無いと新しい版のお知らせが出ない）
+$bt = Get-ChildItem "$env:ANDROID_HOME\build-tools" -Directory | Sort-Object Name -Descending | Select-Object -First 1
+$aapt = Get-ChildItem "$($bt.FullName)\aapt*.exe" | Select-Object -First 1
+if (-not ((& $aapt.FullName dump permissions $apk) -match 'android.permission.INTERNET')) {
+    throw 'APKにネットの許可（INTERNET）が入っていません'
+}
 New-Item -ItemType Directory -Force $outDir | Out-Null
 $suffix = if ($TargetPlatform -ne '') { '_' + ($TargetPlatform -replace '^android-', '') } else { '' }
 $outApk = Join-Path $outDir "平衡车计时器_v${versionName}_china${suffix}.apk"

@@ -1210,6 +1210,24 @@ abstract class AppLocalizations {
   /// In ja, this message translates to:
   /// **'なし'**
   String get voiceOff;
+
+  /// 直接配布のAPKで、新しい版が出たときの知らせの題名
+  ///
+  /// In ja, this message translates to:
+  /// **'新しい版 {version} があります'**
+  String updateAvailable(String version);
+
+  /// 新しい版の知らせを閉じる
+  ///
+  /// In ja, this message translates to:
+  /// **'あとで'**
+  String get updateLater;
+
+  /// 新しい版を入れるページを開く
+  ///
+  /// In ja, this message translates to:
+  /// **'ダウンロード'**
+  String get updateDownload;
 }
 
 class _AppLocalizationsDelegate

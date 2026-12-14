@@ -537,5 +537,22 @@
   },
   "@voiceOff": {
     "description": "声のカウントダウンを使わない"
+  },
+  "updateAvailable": "新しい版 {version} があります",
+  "updateLater": "あとで",
+  "updateDownload": "ダウンロード",
+  "@updateAvailable": {
+    "description": "直接配布のAPKで、新しい版が出たときの知らせの題名",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "@updateLater": {
+    "description": "新しい版の知らせを閉じる"
+  },
+  "@updateDownload": {
+    "description": "新しい版を入れるページを開く"
   }
 }

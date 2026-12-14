@@ -629,4 +629,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get voiceOff => 'Aus';
+
+  @override
+  String updateAvailable(String version) {
+    return 'Neue Version $version verfügbar';
+  }
+
+  @override
+  String get updateLater => 'Später';
+
+  @override
+  String get updateDownload => 'Herunterladen';
 }

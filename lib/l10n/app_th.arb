@@ -183,5 +183,8 @@
   "planMine": "แผนของฉัน",
   "roundNth": "รอบที่ {n}",
   "voiceCountdown": "เสียงนับถอยหลัง",
-  "voiceOff": "ปิด"
+  "voiceOff": "ปิด",
+  "updateAvailable": "มีเวอร์ชันใหม่ {version}",
+  "updateLater": "ไว้ทีหลัง",
+  "updateDownload": "ดาวน์โหลด"
 }

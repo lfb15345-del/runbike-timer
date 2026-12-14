@@ -71,6 +71,14 @@ android {
             }
         }
     }
+
+    // 直接配布のAPK（中国向け）だけ、新しい版が出たかを確かめるためにネットを使う許可を足す
+    // （src/direct/AndroidManifest.xml を重ねる）。
+    // 使い方: flutter build apk -P rb-direct-apk=true （tool/build_china_direct.ps1 が付ける）
+    // ふつうのビルド・Google Play 用・華為用はこの指定をしないので、今までどおりネットを使わない。
+    if (project.findProperty("rb-direct-apk")?.toString() == "true") {
+        sourceSets.getByName("release").manifest.srcFile("src/direct/AndroidManifest.xml")
+    }
 }
 
 flutter {

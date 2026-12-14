@@ -74,6 +74,12 @@ class _PracticeScreenState extends State<PracticeScreen>
   String _bgmType = 'upbeat'; // none, metronome, upbeat
   int _metronomeBpm = 180;
 
+  // 選んだスタート音・BGMを覚えておく場所（アプリを開き直しても同じ音にする）
+  static const _keyStartSound = 'practice_start_sound';
+  static const _keyBgm = 'practice_bgm';
+  static const _keyMetronomeBpm = 'practice_metronome_bpm';
+  static const _bgmTypes = ['none', 'metronome', 'upbeat'];
+
   // --- 状態管理 ---
   PracticePhase _phase = PracticePhase.idle;
 
@@ -150,11 +156,34 @@ class _PracticeScreenState extends State<PracticeScreen>
     WidgetsBinding.instance.addObserver(this);
     _recorder.addListener(_onRecorderChanged);
     AppSettings.currentTab.addListener(_onTabChanged);
-    // 「自分の音」を設定済みなら読み込んでおく
-    CustomSoundStore.load().then((_) {
-      if (mounted) setState(() {});
-    });
+    // 「自分の音」を設定済みなら読み込んでから、前回選んだスタート音・BGMに戻す
+    CustomSoundStore.load().then((_) => _loadSoundChoice());
     _loadSettings();
+  }
+
+  /// 前回選んだスタート音・BGM（「自分の音」を読み込んだあとに呼ぶ）
+  Future<void> _loadSoundChoice() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      final sound = CustomSoundStore.restore(prefs.getString(_keyStartSound));
+      // 練習タブには BMX が無いので、万一入っていたら基本音にする
+      _selectedSound =
+          sound.key == SoundConfig.bmx.key ? SoundConfig.basic : sound;
+      final bgm = prefs.getString(_keyBgm);
+      if (_bgmTypes.contains(bgm)) _bgmType = bgm!;
+      final bpm = prefs.getInt(_keyMetronomeBpm);
+      if (bpm != null) _metronomeBpm = bpm.clamp(150, 300).toInt();
+    });
+  }
+
+  /// 選んだスタート音・BGMを、次に開いたときのために覚えておく
+  void _saveSoundChoice() {
+    SharedPreferences.getInstance().then((prefs) {
+      prefs.setString(_keyStartSound, _selectedSound.key);
+      prefs.setString(_keyBgm, _bgmType);
+      prefs.setInt(_keyMetronomeBpm, _metronomeBpm);
+    });
   }
 
   /// 前回の設定（カウントアップ／ダウン、練習メニュー）を読み込む
@@ -976,6 +1005,7 @@ class _PracticeScreenState extends State<PracticeScreen>
             includeBmx: false,
             onChanged: (sound) {
               if (mounted) setState(() => _selectedSound = sound);
+              _saveSoundChoice();
               setSheetState(() {});
             },
           ),
@@ -996,6 +1026,7 @@ class _PracticeScreenState extends State<PracticeScreen>
       builder: (context, setSheetState) {
         void update(VoidCallback change) {
           if (mounted) setState(change);
+          _saveSoundChoice();
           setSheetState(() {});
         }
 

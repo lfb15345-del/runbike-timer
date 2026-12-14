@@ -1,6 +1,7 @@
 // スタート音の最後の一音と走行中BGMが重ならないよう、待ち時間（bgmDelayMs）が正しく設定されているか確かめるテスト
 import 'package:flutter_test/flutter_test.dart';
 import 'package:runbike_app/constants/sound_config.dart';
+import 'package:runbike_app/services/custom_sound_store.dart';
 
 void main() {
   group('スタート音ごとのBGM開始待ち時間（bgmDelayMs）', () {
@@ -36,6 +37,32 @@ void main() {
         final picked = SoundConfig.forPlay(SoundConfig.bmx);
         expect(picked.bgmDelayMs, greaterThanOrEqualTo(2500));
       }
+    });
+  });
+
+  group('前回選んだ音を key から戻す（アプリを開き直したとき）', () {
+    test('走行中BGMは key から同じ曲に戻り、知らない key は「なし」', () {
+      for (final bgm in MeasureBgmConfig.all) {
+        expect(MeasureBgmConfig.byKey(bgm.key), bgm);
+      }
+      expect(MeasureBgmConfig.byKey(null), MeasureBgmConfig.none);
+      expect(MeasureBgmConfig.byKey('???'), MeasureBgmConfig.none);
+    });
+
+    test('スタート音は key から同じ音に戻り、まだ選んでいなければ基本音', () {
+      for (final sound in SoundConfig.all) {
+        expect(CustomSoundStore.restore(sound.key), sound);
+      }
+      expect(CustomSoundStore.restore(null), SoundConfig.basic);
+    });
+
+    test('「自分の音」は読み込めていればそれ、無くなっていれば基本音', () {
+      CustomSoundStore.current = null;
+      expect(CustomSoundStore.restore(SoundConfig.customKey), SoundConfig.basic);
+      final custom = CustomSoundStore.build('/tmp/start.mp3', 12300, 14262);
+      CustomSoundStore.current = custom;
+      expect(CustomSoundStore.restore(SoundConfig.customKey), custom);
+      CustomSoundStore.current = null;
     });
   });
 }
