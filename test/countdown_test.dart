@@ -23,6 +23,16 @@ void main() {
     });
   });
 
+  test('声が数字を読み始めてから次の数字になるまで、画面も同じ数字のまま', () {
+    for (var sec = 1; sec <= 120; sec++) {
+      // 声は残りがちょうど sec 秒になったときに読み始める
+      for (var ms = sec * 1000; ms > (sec - 1) * 1000; ms -= 20) {
+        expect(wholeSecondsLeft(ms), sec);
+      }
+    }
+    expect(wholeSecondsLeft(0), 0);
+  });
+
   test('長さは10秒〜10分に収まる', () {
     expect(CountdownLength.clamp(0), 10);
     expect(CountdownLength.clamp(60), 60);

@@ -4,10 +4,15 @@ import '../l10n/app_localizations.dart';
 import '../theme.dart';
 import 'select_pill.dart';
 
+/// 残り時間を「あと何秒」に直す（端数は切り上げ）。
+/// 画面の数字と声の読み上げが1秒ずれないよう、どちらもこれを使う
+int wholeSecondsLeft(int remainingMs) =>
+    remainingMs <= 0 ? 0 : (remainingMs + 999) ~/ 1000;
+
 /// カウントダウンの残り時間の表示（例: 1:00 / 0:09）。
 /// 端数は切り上げ（キッチンタイマーと同じく「0:01」のあと0になったら終わり）
 String formatCountdown(int remainingMs) {
-  final totalSec = remainingMs <= 0 ? 0 : (remainingMs + 999) ~/ 1000;
+  final totalSec = wholeSecondsLeft(remainingMs);
   final minutes = totalSec ~/ 60;
   final seconds = totalSec % 60;
   return '$minutes:${seconds.toString().padLeft(2, '0')}';

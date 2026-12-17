@@ -529,7 +529,7 @@ class _MeasureScreenState extends State<MeasureScreen>
   /// - 声のカウントダウンを使うとき: 数字が変わるたびに声で読む
   /// - 使わないとき: 残り3・2・1秒で「ピッ」と鳴らす
   void _beepOnLastSeconds(int remainingMs) {
-    final wholeSec = (remainingMs + 999) ~/ 1000; // 画面の表示と同じ切り上げ
+    final wholeSec = wholeSecondsLeft(remainingMs); // 画面の表示と同じ数え方
     if (wholeSec == _lastBeepSec) return;
     final isFirst = _lastBeepSec == -1; // 走り出した瞬間（GO!と重なるので読まない）
     _lastBeepSec = wholeSec;

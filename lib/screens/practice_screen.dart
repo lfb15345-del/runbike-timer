@@ -16,6 +16,7 @@ import '../huawei/camera_notice.dart';
 import '../china_direct/unlock_dialog.dart';
 import '../widgets/bt_offset_control.dart';
 import '../widgets/camera_wipe.dart';
+import '../widgets/countdown_setting.dart';
 import '../widgets/interval_setup.dart';
 import '../widgets/setting_tile.dart';
 import '../widgets/select_pill.dart';
@@ -380,8 +381,8 @@ class _PracticeScreenState extends State<PracticeScreen>
     return '$min:$ss';
   }
 
-  /// 残り秒数を表示用に変換
-  String _formatRemaining(int ms) {
+  /// 経過した秒数を表示用に変換（カウントアップのとき。例: 3.4）
+  String _formatElapsed(int ms) {
     final sec = ms / 1000;
     return sec.toStringAsFixed(1);
   }
@@ -492,7 +493,7 @@ class _PracticeScreenState extends State<PracticeScreen>
   /// 声のカウントダウンを使うときは、数字が変わるたびに声で読む
   /// （区間が始まった瞬間と、休憩中にスタート音が鳴り始めてからは読まない＝音がかぶるので）
   void _beatOnLastSeconds(int remainingMs) {
-    final wholeSec = (remainingMs / 1000).ceil();
+    final wholeSec = wholeSecondsLeft(remainingMs); // 画面の表示と同じ数え方
     if (wholeSec == _lastBeatSec) return;
     final isFirst = _lastBeatSec == -1;
     _lastBeatSec = wholeSec;
@@ -1247,11 +1248,12 @@ class _PracticeScreenState extends State<PracticeScreen>
     final phaseMs =
         (_phase == PracticePhase.sprint ? _sprintSec : _restSec) * 1000;
     final digitText = _isCountUp
-        ? _formatRemaining(math.max(phaseMs - _remainingMs, 0))
-        : _formatRemaining(_remainingMs);
+        ? _formatElapsed(math.max(phaseMs - _remainingMs, 0))
+        // カウントダウンは声と同じ「あと何秒」で出す（小数にすると声と1秒ずれて見える）
+        : '${wholeSecondsLeft(_remainingMs)}';
     // 数字の桁数が変わっても全体の大きさが変わらないよう、最低「00.0」の幅を確保する
     const digitSize = 220.0;
-    final digitCount = math.max(digitText.length - 1, 3);
+    final digitCount = math.max(digitText.replaceAll('.', '').length, 3);
     final digitBoxWidth = digitSize * (0.52 * digitCount + 0.26);
     // 休憩のラスト3秒は数字を黄緑にして「もうすぐ走る」を知らせる
     final digitColor =
