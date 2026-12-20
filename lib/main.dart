@@ -29,6 +29,7 @@ void main() async {
   // 端末の言語から表示言語を決める（日本語・英語・中国語の繁体字と簡体字・タイ語・韓国語・ドイツ語）
   AppLanguage.current = AppLanguage.resolve(PlatformDispatcher.instance.locales);
   await DatabaseService.init();
+  await AppTheme.load();
   await TrialManager.init();
   // 音の基本設定（ほかのアプリの音と共存・裏に回っても鳴らせる）
   await BackgroundKeeper.init();
@@ -43,29 +44,32 @@ class RunbikeApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-      debugShowCheckedModeBanner: false,
-      // 表示言語は端末の言語設定に合わせる（対応外の言語は英語）
-      supportedLocales: AppLocalizations.supportedLocales,
-      localeListResolutionCallback: (locales, supported) =>
-          AppLanguage.resolve(locales),
-      // 画面の文字の翻訳 + コピー・貼り付け等の標準部品の翻訳
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      // テーマは theme.dart に一元化（色・ボタン・チップ・タブバー）
-      theme: AppTheme.light(),
-      // Web版は音声解禁画面を最初に表示
-      // 華為（中国本土）版は、最初の起動でプライバシーポリシーへの同意をもらってから
-      home: kIsWeb
-          ? const WebAudioUnlockScreen()
-          : kHuaweiBuild
-              ? const ConsentGate(child: HomePage())
-              : const HomePage(),
+    return ValueListenableBuilder<ThemeAccent>(
+      valueListenable: AppTheme.accent,
+      builder: (context, _, _) => MaterialApp(
+        onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+        debugShowCheckedModeBanner: false,
+        // 表示言語は端末の言語設定に合わせる（対応外の言語は英語）
+        supportedLocales: AppLocalizations.supportedLocales,
+        localeListResolutionCallback: (locales, supported) =>
+            AppLanguage.resolve(locales),
+        // 画面の文字の翻訳 + コピー・貼り付け等の標準部品の翻訳
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        // テーマは theme.dart に一元化（色・ボタン・チップ・タブバー）
+        theme: AppTheme.light(),
+        // Web版は音声解禁画面を最初に表示
+        // 華為（中国本土）版は、最初の起動でプライバシーポリシーへの同意をもらってから
+        home: kIsWeb
+            ? const WebAudioUnlockScreen()
+            : kHuaweiBuild
+                ? const ConsentGate(child: HomePage())
+                : const HomePage(),
+      ),
     );
   }
 }
@@ -130,7 +134,7 @@ class _WebAudioUnlockScreenState extends State<WebAudioUnlockScreen> {
 
                 // ローディング中 or タップ待ち
                 if (_isLoading) ...[
-                  const SizedBox(
+                  SizedBox(
                     width: 40,
                     height: 40,
                     child: CircularProgressIndicator(

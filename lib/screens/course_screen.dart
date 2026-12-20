@@ -103,6 +103,7 @@ class _CourseScreenState extends State<CourseScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context); // テーマカラー切替時に即座に再描画する
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(

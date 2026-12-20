@@ -21,7 +21,9 @@ import '../widgets/camera_wipe.dart';
 import '../widgets/countdown_setting.dart';
 import '../widgets/select_pill.dart';
 import '../widgets/setting_tile.dart';
+import '../widgets/start_signal_lights.dart';
 import '../widgets/start_sound_picker.dart';
+import '../widgets/theme_picker_sheet.dart';
 import '../widgets/timer_text.dart';
 import '../widgets/voice_picker.dart';
 import '../theme.dart';
@@ -935,12 +937,21 @@ class _MeasureScreenState extends State<MeasureScreen>
     }
   }
 
-  /// 文字色（背景の反対色）
-  Color get _foregroundColor =>
-      _state == TimerState.countdown ? AppTheme.paper : AppTheme.ink;
+  /// 文字色（背景の反対色。計測中は選んだテーマカラー上で最も読みやすい色を使う）
+  Color get _foregroundColor {
+    switch (_state) {
+      case TimerState.waiting:
+        return AppTheme.ink;
+      case TimerState.countdown:
+        return AppTheme.paper;
+      case TimerState.measuring:
+        return AppTheme.onVolt;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context); // テーマカラー切替時に即座に再描画する
     final isWaiting = _state == TimerState.waiting;
 
     return Scaffold(
@@ -992,13 +1003,15 @@ class _MeasureScreenState extends State<MeasureScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // --- 上部: 日付 + 個人/チーム切替 ---
+        // --- 上部: 日付 + テーマ色ボタン + 個人/チーム切替 ---
         Row(
           children: [
             Text(dateStr,
                 style: AppTheme.labelStyle(
                     fontSize: 16, color: AppTheme.muted)),
             const Spacer(),
+            const ThemeColorButton(),
+            const SizedBox(width: 8),
             SelectPill(
               label: l.modeSolo,
               compact: true,
@@ -1083,55 +1096,64 @@ class _MeasureScreenState extends State<MeasureScreen>
                 ),
         ),
 
-        // --- スタート音・走行中BGM（押すと下から選び直す窓が出る。練習タブと同じ） ---
-        // （ボタンを並べると小さいスマホでタイムの数字が縮んでしまうので、枠にまとめる）
-        Row(
-          children: [
-            Expanded(
-              child: SettingTile(
-                label: l.startSound,
-                value: _selectedSound.key == SoundConfig.customKey
-                    ? l.soundCustom
-                    : Labels.startSound(l, _selectedSound.key),
-                icon: Icons.campaign,
-                onTap: _openStartSoundSheet,
+        // --- 設定カード（スタート音・走行中BGM・録画スイッチを1枚のカードに整理） ---
+        Container(
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: AppTheme.line),
+          ),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: SettingTile(
+                      label: l.startSound,
+                      value: _selectedSound.key == SoundConfig.customKey
+                          ? l.soundCustom
+                          : Labels.startSound(l, _selectedSound.key),
+                      icon: Icons.campaign,
+                      onTap: _openStartSoundSheet,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: SettingTile(
+                      label: l.runBgm,
+                      value: Labels.measureBgm(l, _selectedBgm.key),
+                      icon: _selectedBgm.key == MeasureBgmConfig.none.key
+                          ? Icons.volume_off
+                          : Icons.music_note,
+                      onTap: _openBgmSheet,
+                    ),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: SettingTile(
-                label: l.runBgm,
-                value: Labels.measureBgm(l, _selectedBgm.key),
-                icon: _selectedBgm.key == MeasureBgmConfig.none.key
-                    ? Icons.volume_off
-                    : Icons.music_note,
-                onTap: _openBgmSheet,
+              const SizedBox(height: 2),
+              Row(
+                children: [
+                  const SizedBox(width: 4),
+                  const Icon(Icons.videocam, size: 20),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(l.recordVideo,
+                        style: const TextStyle(
+                            fontSize: 15, fontWeight: FontWeight.w600)),
+                  ),
+                  Switch(
+                    value: _isRecordingEnabled,
+                    onChanged: _toggleRecording,
+                    activeThumbColor: Colors.white,
+                    activeTrackColor: AppTheme.recordRed,
+                  ),
+                ],
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-        const SizedBox(height: 4),
-
-        // --- 録画スイッチ ---
-        Row(
-          children: [
-            const SizedBox(width: 4),
-            const Icon(Icons.videocam, size: 20),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(l.recordVideo,
-                  style: const TextStyle(
-                      fontSize: 15, fontWeight: FontWeight.w600)),
-            ),
-            Switch(
-              value: _isRecordingEnabled,
-              onChanged: _toggleRecording,
-              activeThumbColor: Colors.white,
-              activeTrackColor: AppTheme.recordRed,
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
 
         // --- 中国直接配布版のみ: 無料体験の残り回数と解除コード入力 ---
         const TrialStatusBanner(),
@@ -1253,14 +1275,27 @@ class _MeasureScreenState extends State<MeasureScreen>
         ? formatCountdown(_countdownSec * 1000 - (isMeasuring ? _elapsedMs : 0))
         : _formatTime(_elapsedMs);
 
-    // 見出し + 大きなタイム
+    // 見出し + 3連スタートシグナル（READY時） + 大きなタイム
     final timerBlock = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (!isMeasuring) ...[
+          AnimatedBuilder(
+            animation: _readyController,
+            builder: (context, _) => StartSignalLights(
+              progress: _readyController.value,
+              totalMs: _readyController.duration?.inMilliseconds ?? 0,
+              isRandom: _selectedSound.key == SoundConfig.bmx.key,
+            ),
+          ),
+          const SizedBox(height: 18),
+        ],
         Text(
-          isMeasuring ? 'GO' : 'READY',
+          isMeasuring ? 'GO!' : 'READY',
           style: AppTheme.displayStyle(
-              fontSize: 64, color: fg, letterSpacing: 2),
+              fontSize: 64,
+              color: isMeasuring ? fg : AppTheme.volt,
+              letterSpacing: 3),
         ),
         TimerText(
           timeLabel,
@@ -1285,18 +1320,26 @@ class _MeasureScreenState extends State<MeasureScreen>
             ),
             const Spacer(),
             if (_isVideoRecording)
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.fiber_manual_record,
-                      size: 16, color: AppTheme.recordRed),
-                  const SizedBox(width: 4),
-                  Text(l.recordingNow,
-                      style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                          color: fg)),
-                ],
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppTheme.ink,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.fiber_manual_record,
+                        size: 12, color: AppTheme.recordRed),
+                    const SizedBox(width: 5),
+                    Text(l.recordingNow,
+                        style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white)),
+                  ],
+                ),
               ),
           ],
         ),
@@ -1326,7 +1369,7 @@ class _MeasureScreenState extends State<MeasureScreen>
                 child: FractionallySizedBox(
                   widthFactor: _readyController.value,
                   heightFactor: 1,
-                  child: ColoredBox(color: fg),
+                  child: ColoredBox(color: AppTheme.volt),
                 ),
               ),
             ),
@@ -1358,7 +1401,7 @@ class _MeasureScreenState extends State<MeasureScreen>
             height: 104,
             fontSize: 34,
             background: AppTheme.ink,
-            foreground: Colors.white,
+            foreground: AppTheme.volt,
             onTap: _onGoal,
           ),
 

@@ -716,6 +716,7 @@ class _PracticeScreenState extends State<PracticeScreen>
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context); // テーマカラー切替時に即座に再描画する
     final isIdle = _phase == PracticePhase.idle;
 
     return Scaffold(

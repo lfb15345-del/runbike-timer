@@ -1,15 +1,101 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'l10n/app_language.dart';
+
+/// ユーザーが選べるテーマカラー（屋外でも読みやすい高コントラスト5色）
+enum ThemeAccent {
+  volt(
+    key: 'volt',
+    color: Color(0xFFC8F23A),
+    deepColor: Color(0xFF1B7A43),
+    onColor: Color(0xFF0F1512),
+    softTint: Color(0xFFEEF7C8),
+  ),
+  red(
+    key: 'red',
+    color: Color(0xFFFF4B3E),
+    deepColor: Color(0xFFC62828),
+    onColor: Colors.white,
+    softTint: Color(0xFFFFE5E3),
+  ),
+  blue(
+    key: 'blue',
+    color: Color(0xFF38C6FF),
+    deepColor: Color(0xFF026AA7),
+    onColor: Color(0xFF0F1512),
+    softTint: Color(0xFFDEF4FF),
+  ),
+  orange(
+    key: 'orange',
+    color: Color(0xFFFF8A2B),
+    deepColor: Color(0xFFC2410C),
+    onColor: Color(0xFF0F1512),
+    softTint: Color(0xFFFFECD9),
+  ),
+  pink(
+    key: 'pink',
+    color: Color(0xFFFF66B2),
+    deepColor: Color(0xFFBE185D),
+    onColor: Color(0xFF0F1512),
+    softTint: Color(0xFFFFE3F1),
+  );
+
+  final String key;
+  final Color color;
+  final Color deepColor;
+  final Color onColor;
+  final Color softTint;
+
+  const ThemeAccent({
+    required this.key,
+    required this.color,
+    required this.deepColor,
+    required this.onColor,
+    required this.softTint,
+  });
+
+  static ThemeAccent byKey(String? key) {
+    for (final a in values) {
+      if (a.key == key) return a;
+    }
+    return ThemeAccent.volt;
+  }
+}
 
 /// アプリ全体のテーマ定義
 /// 色・角丸・ボタン・文字のスタイルはすべてここに集約する。
 ///
 /// デザインの考え方（v1.1〜）:
-/// ・屋外の日なたでも読めるよう、「墨色 × 白 × 黄緑」の強いコントラストだけで組む
+/// ・屋外の日なたでも読めるよう、「墨色 × 紙色 × アクセントカラー」の強いコントラストだけで組む
 /// ・影・グラデーション・光の粒などの飾りは使わない。色の面と大きな数字で状態を伝える
 /// ・数字と英字見出しは、スポーツ計時で使われる細身の斜体（Barlow Condensed）
 class AppTheme {
   AppTheme._(); // インスタンス化させない
+
+  static const _prefKey = 'theme_accent_key';
+
+  /// 選択中のテーマカラー（変更するとアプリ全体が即座に切り替わる）
+  static final ValueNotifier<ThemeAccent> accent =
+      ValueNotifier<ThemeAccent>(ThemeAccent.volt);
+
+  /// 保存されたテーマカラーを読み込む（起動時に1回呼ぶ）
+  static Future<void> load() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      accent.value = ThemeAccent.byKey(prefs.getString(_prefKey));
+    } catch (_) {
+      // 読み込み失敗時はデフォルト（ボルト）のまま
+    }
+  }
+
+  /// テーマカラーを変更して保存する
+  static Future<void> setAccent(ThemeAccent next) async {
+    accent.value = next;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_prefKey, next.key);
+    } catch (_) {}
+  }
 
   /// 墨色（わずかに緑がかった黒）。文字・主要ボタン・休憩中の背景
   static const Color ink = Color(0xFF0F1512);
@@ -17,8 +103,14 @@ class AppTheme {
   /// 紙色（設定画面などの背景）
   static const Color paper = Color(0xFFF4F5EF);
 
-  /// アクセントの黄緑（ロゴの前輪と同じ色）。走行中の背景・選択中の印
-  static const Color volt = Color(0xFFC8F23A);
+  /// アクセントカラー（初期値は黄緑）。走行中の背景・選択中の印
+  static Color get volt => accent.value.color;
+
+  /// アクセントカラーの上に乗せる文字色（黄緑は黒、赤は白など見やすい色）
+  static Color get onVolt => accent.value.onColor;
+
+  /// 白地の上でうっすら敷くハイライト色（今日ベストの行など）
+  static Color get voltSoft => accent.value.softTint;
 
   /// ラスト3秒の警告色
   static const Color signal = Color(0xFFFF5A1F);
@@ -29,8 +121,8 @@ class AppTheme {
   /// 補助テキスト（ラベル・注記）
   static const Color muted = Color(0xFF687065);
 
-  /// 白地の上で使う緑（自己ベストなど「良い結果」の文字色。黄緑は白地だと読めないため）
-  static const Color deepGreen = Color(0xFF1B7A43);
+  /// 白地の上で使う濃いアクセント色（自己ベストなど「良い結果」の文字色）
+  static Color get deepGreen => accent.value.deepColor;
 
   /// 録画中・削除などの赤
   static const Color goRed = Color(0xFFE5342A);
@@ -60,8 +152,8 @@ class AppTheme {
     ).copyWith(
       primary: ink,
       onPrimary: Colors.white,
-      secondary: ink,
-      onSecondary: Colors.white,
+      secondary: volt,
+      onSecondary: onVolt,
       surface: paper,
       onSurface: ink,
       surfaceTint: Colors.transparent,

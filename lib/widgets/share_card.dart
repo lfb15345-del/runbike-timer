@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 import '../constants/store_config.dart';
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
+import 'run_trend_chart.dart';
 import 'runbike_mark.dart';
 
 /// 今日の記録を「画像」にしてシェアするための材料
@@ -55,8 +56,12 @@ class ShareCard extends StatelessWidget {
     final d = data.date;
     final dateStr =
         '${d.year}.${d.month.toString().padLeft(2, '0')}.${d.day.toString().padLeft(2, '0')}';
-    // 走りが多い日は、最後の8本だけ並べる
-    final start = data.timesMs.length > 8 ? data.timesMs.length - 8 : 0;
+    // 走りが多い日は、最後の6本だけチップで並べる（2本以上のときはスパークラインも表示）
+    final start = data.timesMs.length > 6 ? data.timesMs.length - 6 : 0;
+    // 1本目と比べてどれだけ速くなったか（マイナスなら改善）
+    final improvementMs = data.timesMs.length >= 2
+        ? data.bestMs - data.timesMs.first
+        : 0;
 
     return Container(
       width: cardWidth,
@@ -64,65 +69,63 @@ class ShareCard extends StatelessWidget {
       color: AppTheme.ink,
       child: Stack(
         children: [
-          // 右上の黄緑の斜めライン（スピード感の飾り）
+          // 上部のアクセントカラーバー（v2ポスターデザイン）
           Positioned(
-            top: -40,
-            right: -60,
-            child: Transform.rotate(
-              angle: -0.6,
-              child: Container(width: 200, height: 26, color: AppTheme.volt),
-            ),
+            top: 0,
+            left: 0,
+            right: 0,
+            child: Container(height: 8, color: AppTheme.volt),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(24, 22, 24, 20),
+            padding: const EdgeInsets.fromLTRB(24, 22, 24, 18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('RUNBIKE TIMER',
-                    style: AppTheme.labelStyle(
-                        fontSize: 13, color: AppTheme.volt)),
-                const SizedBox(height: 4),
-                Text(dateStr,
-                    style: AppTheme.labelStyle(
-                        fontSize: 13, color: Colors.white54)),
-                const SizedBox(height: 14),
+                // 上段: PBバッジ or RUNBIKE TIMER + 日付
+                Row(
+                  children: [
+                    if (data.isPersonalBest)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: AppTheme.volt,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(l.cardPersonalBest,
+                            style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w900,
+                                color: AppTheme.onVolt)),
+                      )
+                    else
+                      Text('RUNBIKE TIMER',
+                          style: AppTheme.labelStyle(
+                              fontSize: 13, color: AppTheme.volt)),
+                    const Spacer(),
+                    Text(dateStr,
+                        style: AppTheme.labelStyle(
+                            fontSize: 13, color: Colors.white54)),
+                  ],
+                ),
+                const SizedBox(height: 12),
                 Text(
                   data.childName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                      fontSize: 26,
+                      fontSize: 22,
                       fontWeight: FontWeight.w900,
                       color: AppTheme.paper,
                       height: 1.2),
                 ),
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    Text(l.todayBest,
-                        style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white60)),
-                    if (data.isPersonalBest) ...[
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: AppTheme.signal,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(l.cardPersonalBest,
-                            style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w900,
-                                color: Colors.white)),
-                      ),
-                    ],
-                  ],
-                ),
-                // 今日のベスト（大きく）
+                const SizedBox(height: 6),
+                Text(l.todayBest,
+                    style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white60)),
+                // 今日のベスト（大きく）＋ 改善幅バッジ
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
@@ -132,51 +135,86 @@ class ShareCard extends StatelessWidget {
                         alignment: Alignment.centerLeft,
                         child: Text(data.format(data.bestMs),
                             style: AppTheme.timerStyle(
-                                fontSize: 96, color: AppTheme.volt)),
+                                fontSize: 92, color: Colors.white)),
                       ),
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 8),
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Text(l.unitSec,
-                          style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: AppTheme.volt)),
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(l.unitSec,
+                              style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppTheme.volt)),
+                          if (improvementMs < 0) ...[
+                            const SizedBox(height: 4),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 6, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: AppTheme.deepGreen,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                '-${(improvementMs.abs() / 1000).toStringAsFixed(2)}s',
+                                style: AppTheme.labelStyle(
+                                    fontSize: 12, color: AppTheme.volt),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                // 今日の走り
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    for (var i = start; i < data.timesMs.length; i++)
-                      _runChip(i + 1, data.timesMs[i],
-                          data.timesMs[i] == data.bestMs),
-                  ],
-                ),
+                const SizedBox(height: 8),
+                // 2本以上のときは推移スパークライン、1本のときはチップ
+                if (data.timesMs.length >= 2)
+                  RunTrendChart(
+                    timesMs: data.timesMs,
+                    bestMs: data.bestMs,
+                    height: 54,
+                    dark: true,
+                  )
+                else
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (var i = start; i < data.timesMs.length; i++)
+                        _runChip(i + 1, data.timesMs[i],
+                            data.timesMs[i] == data.bestMs),
+                    ],
+                  ),
                 const Spacer(),
-                // 本数と歴代ベスト
-                Row(
-                  children: [
-                    _stat(l.todayCount, '${data.timesMs.length}'),
-                    const SizedBox(width: 28),
-                    _stat(
-                        l.allTimeBest,
-                        data.allTimeBestMs == null
-                            ? '-'
-                            : data.format(data.allTimeBestMs!)),
-                  ],
+                // 本数と歴代ベストのダークパネル
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.07),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      _stat(l.todayCount, '${data.timesMs.length}'),
+                      _stat(
+                          l.allTimeBest,
+                          data.allTimeBestMs == null
+                              ? '-'
+                              : data.format(data.allTimeBestMs!)),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 14),
-                Container(height: 1, color: Colors.white12),
                 const SizedBox(height: 12),
                 // アプリ名（このカードを見た人が探せるように）
                 Row(
                   children: [
-                    const RunbikeMark(width: 40),
+                    const RunbikeMark(width: 36),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
@@ -186,7 +224,7 @@ class ShareCard extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                  fontSize: 14,
+                                  fontSize: 13,
                                   fontWeight: FontWeight.w900,
                                   color: AppTheme.paper)),
                           if (cardFooterFor(l) != null)

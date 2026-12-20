@@ -6,6 +6,7 @@ import '../services/review_prompter.dart';
 import '../constants/store_config.dart';
 import '../theme.dart';
 import '../l10n/app_localizations.dart';
+import '../widgets/run_trend_chart.dart';
 import '../widgets/share_card.dart';
 
 /// 解析・共有タブ
@@ -275,6 +276,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context); // テーマカラー切替時に即座に再描画する
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -332,6 +334,14 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                           _todayBest != null
                               ? l.timeSecShort(_formatTime(_todayBest!))
                               : '-',
+                          valueColor: _todayBest != null
+                              ? AppTheme.deepGreen
+                              : AppTheme.ink,
+                          badge: (_todayBest != null &&
+                                  _allTimeBest != null &&
+                                  _todayBest! <= _allTimeBest!)
+                              ? 'PB'
+                              : null,
                         ),
                         _statColumn(
                           l.allTimeBest,
@@ -343,6 +353,47 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                     ),
                   ),
                 ),
+
+                // 今日のタイム推移ミニグラフ（2本以上走ったときに表示）
+                if (_todayResults.length >= 2 && _todayBest != null)
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(Icons.show_chart,
+                                  size: 16, color: AppTheme.deepGreen),
+                              const SizedBox(width: 6),
+                              Text(
+                                l.todayRides,
+                                style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppTheme.muted),
+                              ),
+                              const Spacer(),
+                              Text(
+                                '★ ${_formatTime(_todayBest!)}s',
+                                style: AppTheme.labelStyle(
+                                    fontSize: 13, color: AppTheme.deepGreen),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          RunTrendChart(
+                            timesMs: _todayResults
+                                .map((r) => r['time_ms'] as int)
+                                .toList(),
+                            bestMs: _todayBest!,
+                            height: 74,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
 
                 // スピード記録カード（データがある場合のみ）
                 if (_bestMaxSpeed != null || _bestAvgSpeed != null)
@@ -451,43 +502,66 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                                 await DatabaseService.deleteRunResult(resultId);
                                 await _selectChild(_selectedChildId!, _selectedChildName);
                               },
-                              child: ListTile(
-                                leading: CircleAvatar(
-                                  backgroundColor:
-                                      isBest ? AppTheme.volt : AppTheme.line,
-                                  child: Text('${index + 1}',
-                                      style: AppTheme.timerStyle(
-                                          fontSize: 20, color: AppTheme.ink)),
-                                ),
-                                title: Text(
-                                  l.timeSec(_formatTime(timeMs)),
-                                  style: TextStyle(
-                                    fontSize: 20,
-                                    fontWeight:
-                                        isBest ? FontWeight.bold : FontWeight.normal,
-                                    color: isBest ? AppTheme.deepGreen : null,
+                              child: Container(
+                                margin: const EdgeInsets.only(bottom: 6),
+                                decoration: BoxDecoration(
+                                  color: isBest
+                                      ? AppTheme.voltSoft
+                                      : Colors.white,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: isBest
+                                        ? AppTheme.deepGreen
+                                            .withValues(alpha: 0.35)
+                                        : AppTheme.line,
                                   ),
                                 ),
-                                subtitle: hasSpeed
-                                    ? Text(
-                                        [
-                                          if (maxSpd != null)
-                                            l.topSpeedValue(
-                                                maxSpd.toStringAsFixed(1)),
-                                          if (avgSpd != null)
-                                            l.avgSpeedValue(
-                                                avgSpd.toStringAsFixed(1)),
-                                        ].join('  '),
-                                        style: TextStyle(
-                                          color: AppTheme.muted,
-                                          fontSize: 13,
-                                        ),
-                                      )
-                                    : null,
-                                trailing: isBest
-                                    ? const Icon(Icons.star, color: AppTheme.deepGreen)
-                                    : null,
-                                onTap: () => _showSpeedInputDialog(result),
+                                child: ListTile(
+                                  dense: true,
+                                  leading: CircleAvatar(
+                                    backgroundColor:
+                                        isBest ? AppTheme.volt : AppTheme.paper,
+                                    child: Text('${index + 1}',
+                                        style: AppTheme.timerStyle(
+                                            fontSize: 18,
+                                            color: isBest
+                                                ? AppTheme.onVolt
+                                                : AppTheme.ink)),
+                                  ),
+                                  title: Text(
+                                    l.timeSec(_formatTime(timeMs)),
+                                    style: TextStyle(
+                                      fontSize: 19,
+                                      fontWeight: isBest
+                                          ? FontWeight.bold
+                                          : FontWeight.w600,
+                                      color: isBest
+                                          ? AppTheme.deepGreen
+                                          : AppTheme.ink,
+                                    ),
+                                  ),
+                                  subtitle: hasSpeed
+                                      ? Text(
+                                          [
+                                            if (maxSpd != null)
+                                              l.topSpeedValue(
+                                                  maxSpd.toStringAsFixed(1)),
+                                            if (avgSpd != null)
+                                              l.avgSpeedValue(
+                                                  avgSpd.toStringAsFixed(1)),
+                                          ].join('  '),
+                                          style: const TextStyle(
+                                            color: AppTheme.muted,
+                                            fontSize: 12,
+                                          ),
+                                        )
+                                      : null,
+                                  trailing: isBest
+                                      ? Icon(Icons.star,
+                                          color: AppTheme.deepGreen)
+                                      : null,
+                                  onTap: () => _showSpeedInputDialog(result),
+                                ),
                               ),
                             );
                           },
@@ -548,14 +622,40 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
     );
   }
 
-  Widget _statColumn(String label, String value) {
+  Widget _statColumn(
+    String label,
+    String value, {
+    Color? valueColor,
+    String? badge,
+  }) {
     return Column(
       children: [
-        Text(label, style: const TextStyle(fontSize: 12, color: Colors.grey)),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(label,
+                style: const TextStyle(fontSize: 12, color: AppTheme.muted)),
+            if (badge != null) ...[
+              const SizedBox(width: 4),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                decoration: BoxDecoration(
+                  color: AppTheme.volt,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(badge,
+                    style: AppTheme.labelStyle(
+                        fontSize: 10, color: AppTheme.onVolt)),
+              ),
+            ],
+          ],
+        ),
         const SizedBox(height: 4),
         // 数字は計時用の斜体フォントで表示（日本語部分は端末の日本語フォントで表示される）
         Text(value,
-            style: AppTheme.timerStyle(fontSize: 30)),
+            style: AppTheme.timerStyle(
+                fontSize: 30, color: valueColor ?? AppTheme.ink)),
       ],
     );
   }

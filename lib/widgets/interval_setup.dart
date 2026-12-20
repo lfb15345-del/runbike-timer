@@ -147,7 +147,7 @@ class RoundBars extends StatelessWidget {
   }
 }
 
-/// 練習メニュー全体を1本の帯で見せる（黒 = 走る / グレー = 休む）
+/// 練習メニュー全体を1本の帯で見せる（墨色 = 走る / テーマカラー = 休む）
 class PlanStrip extends StatelessWidget {
   final IntervalPlan plan;
 
@@ -159,22 +159,29 @@ class PlanStrip extends StatelessWidget {
     for (var i = 0; i < plan.count; i++) {
       segments.add(Expanded(
         flex: plan.runs[i],
-        child: Container(height: 12, color: AppTheme.ink),
+        child: Container(
+          height: 11,
+          decoration: BoxDecoration(
+            color: AppTheme.ink,
+            borderRadius: BorderRadius.circular(3),
+          ),
+        ),
       ));
       if (i < plan.count - 1) {
+        segments.add(const SizedBox(width: 2));
         segments.add(Expanded(
           flex: plan.rests[i],
           child: Container(
-            height: 12,
-            margin: const EdgeInsets.symmetric(horizontal: 1),
-            color: AppTheme.line,
+            height: 11,
+            decoration: BoxDecoration(
+              color: AppTheme.volt,
+              borderRadius: BorderRadius.circular(3),
+            ),
           ),
         ));
+        segments.add(const SizedBox(width: 2));
       }
     }
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(6),
-      child: Row(children: segments),
-    );
+    return Row(children: segments);
   }
 }

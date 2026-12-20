@@ -10,13 +10,13 @@ class RunbikeMark extends StatelessWidget {
   /// 横幅（高さは形に合わせて自動で決まる）
   final double width;
   final Color bodyColor;
-  final Color accentColor;
+  final Color? accentColor;
 
   const RunbikeMark({
     super.key,
     required this.width,
     this.bodyColor = AppTheme.paper,
-    this.accentColor = AppTheme.volt,
+    this.accentColor,
   });
 
   @override
@@ -27,7 +27,7 @@ class RunbikeMark extends StatelessWidget {
       child: CustomPaint(
         painter: _RunbikePainter(
           bodyColor: bodyColor,
-          accentColor: accentColor,
+          accentColor: accentColor ?? AppTheme.volt,
         ),
       ),
     );
