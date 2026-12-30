@@ -1,7 +1,7 @@
 name: runbike_app
 description: "ランバイク練習・タイム計測アプリ"
 publish_to: 'none'
-version: 1.3.0+36
+version: 1.4.0+37
 
 environment:
   sdk: ^3.11.1
@@ -33,6 +33,9 @@ dependencies:
   file_selector: ^1.1.0
   # 中国直接配布APK向け: 新しい版が出たかを比べるために、いまの版の番号を読む
   package_info_plus: ^10.2.2
+  # アプリ内課金（App Store / Google Play 買い切りフル版）と紹介カウント送信
+  in_app_purchase: ^3.2.3
+  http: ^1.2.0
 
 dev_dependencies:
   flutter_test:

@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- アプリ内課金・紹介カウント送信用（計測・記録自体はオフラインで完結） -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <!-- 計測・練習中に別のアプリを開いても止まらないようにするための許可 -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />

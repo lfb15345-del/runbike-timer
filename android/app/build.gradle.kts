@@ -84,3 +84,8 @@ android {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // Google Play の紹介リンク（?referrer=utm_source=bigshifu 等）を自動で受け取る公式部品
+    implementation("com.android.installreferrer:installreferrer:2.2")
+}

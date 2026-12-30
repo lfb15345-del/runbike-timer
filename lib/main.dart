@@ -18,6 +18,7 @@ import 'services/update_checker.dart';
 import 'services/web_camera_service.dart';
 import 'constants/store_config.dart';
 import 'china_direct/trial_manager.dart';
+import 'iap/iap_manager.dart';
 import 'huawei/consent_gate.dart';
 import 'theme.dart';
 import 'l10n/app_language.dart';
@@ -31,6 +32,7 @@ void main() async {
   await DatabaseService.init();
   await AppTheme.load();
   await TrialManager.init();
+  await IapManager.init();
   // 音の基本設定（ほかのアプリの音と共存・裏に回っても鳴らせる）
   await BackgroundKeeper.init();
   // 声のカウントダウンの言語（まだ選んでいなければアプリの言語に合わせる）

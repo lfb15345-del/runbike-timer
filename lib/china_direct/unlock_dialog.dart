@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../constants/store_config.dart';
+import '../iap/iap_manager.dart';
+import '../iap/iap_unlock_sheet.dart';
 import '../theme.dart';
 import 'trial_manager.dart';
 
@@ -96,12 +98,23 @@ class _UnlockStrings {
 /// ・体験回数が残っている → 1回消費して true
 /// ・体験回数が0 → 解除ダイアログを出し、解除できたら true
 Future<bool> ensureCanStartRun(BuildContext context) async {
-  if (!TrialManager.isActive || TrialManager.isUnlocked) return true;
-  if (TrialManager.canStartRun) {
-    await TrialManager.recordRunUsed();
-    return true;
+  // 1. 中国直接配布APK（10回無料体験＋解除コード）
+  if (TrialManager.isActive && !TrialManager.isUnlocked) {
+    if (TrialManager.canStartRun) {
+      await TrialManager.recordRunUsed();
+      return true;
+    }
+    return UnlockDialog.show(context, trialEnded: true);
   }
-  return UnlockDialog.show(context, trialEnded: true);
+  // 2. App Store / Google Play フリーミアム版（10回無料体験＋買い切りアプリ内課金）
+  if (IapManager.isActive && !IapManager.isUnlocked) {
+    if (IapManager.canStartRun) {
+      await IapManager.recordRunUsed();
+      return true;
+    }
+    return IapUnlockSheet.show(context, trialEnded: true);
+  }
+  return true;
 }
 
 /// 待機画面に表示する控えめな体験回数バナー（通常ビルド・解除済みでは何も表示しない）
@@ -110,71 +123,104 @@ class TrialStatusBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!TrialManager.isActive) return const SizedBox.shrink();
-    return ValueListenableBuilder<int>(
-      valueListenable: TrialManager.version,
-      builder: (context, _, _) {
-        if (TrialManager.isUnlocked) return const SizedBox.shrink();
-        final rem = TrialManager.remainingRuns;
-        final s = _UnlockStrings.of(context, rem);
-        final ended = rem <= 0;
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: ended
-                  ? AppTheme.signal.withValues(alpha: 0.12)
-                  : AppTheme.ink.withValues(alpha: 0.06),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: ended
-                    ? AppTheme.signal.withValues(alpha: 0.4)
-                    : AppTheme.line,
-              ),
+    if (TrialManager.isActive) {
+      return ValueListenableBuilder<int>(
+        valueListenable: TrialManager.version,
+        builder: (context, _, _) {
+          if (TrialManager.isUnlocked) return const SizedBox.shrink();
+          return _buildBanner(
+            context: context,
+            remaining: TrialManager.remainingRuns,
+            isIap: false,
+            onTap: (ended) => UnlockDialog.show(context, trialEnded: ended),
+          );
+        },
+      );
+    }
+    if (IapManager.isActive) {
+      return ValueListenableBuilder<int>(
+        valueListenable: IapManager.version,
+        builder: (context, _, _) {
+          if (IapManager.isUnlocked) return const SizedBox.shrink();
+          return _buildBanner(
+            context: context,
+            remaining: IapManager.remainingRuns,
+            isIap: true,
+            onTap: (ended) => IapUnlockSheet.show(context, trialEnded: ended),
+          );
+        },
+      );
+    }
+    return const SizedBox.shrink();
+  }
+
+  Widget _buildBanner({
+    required BuildContext context,
+    required int remaining,
+    required bool isIap,
+    required Future<bool> Function(bool ended) onTap,
+  }) {
+    final s = _UnlockStrings.of(context, remaining);
+    final ended = remaining <= 0;
+    final lang = Localizations.localeOf(context).languageCode;
+    final iapBtnLabel = lang == 'ja'
+        ? 'フル版解放'
+        : (lang == 'zh' ? '解锁完整版' : 'Unlock');
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: ended
+              ? AppTheme.signal.withValues(alpha: 0.12)
+              : AppTheme.ink.withValues(alpha: 0.06),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: ended
+                ? AppTheme.signal.withValues(alpha: 0.4)
+                : AppTheme.line,
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              ended ? Icons.lock_outline : Icons.stars_outlined,
+              size: 16,
+              color: ended ? AppTheme.signal : AppTheme.ink,
             ),
-            child: Row(
-              children: [
-                Icon(
-                  ended ? Icons.lock_outline : Icons.stars_outlined,
-                  size: 16,
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                ended ? s.trialEndedBadge : s.trialRemaining,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
                   color: ended ? AppTheme.signal : AppTheme.ink,
                 ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    ended ? s.trialEndedBadge : s.trialRemaining,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: ended ? AppTheme.signal : AppTheme.ink,
-                    ),
-                  ),
-                ),
-                TextButton(
-                  style: TextButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    backgroundColor: AppTheme.ink,
-                    foregroundColor: AppTheme.volt,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  onPressed: () => UnlockDialog.show(context, trialEnded: ended),
-                  child: Text(
-                    s.enterCodeBtn,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
-        );
-      },
+            TextButton(
+              style: TextButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                backgroundColor: AppTheme.ink,
+                foregroundColor: AppTheme.volt,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              onPressed: () => onTap(ended),
+              child: Text(
+                isIap ? iapBtnLabel : s.enterCodeBtn,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
