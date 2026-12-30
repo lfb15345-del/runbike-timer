@@ -57,10 +57,37 @@ class _IapUnlockSheetState extends State<IapUnlockSheet> {
     setState(() {});
   }
 
+  /// 購入ボタンの文字。紹介コードが合っているときは、元の価格を消し線にして値引き後の価格を並べる
+  Widget _buyLabel(String buyBtn, String? price, String? partnerPrice) {
+    const style = TextStyle(fontSize: 16, fontWeight: FontWeight.w900);
+    if (partnerPrice == null) {
+      return Text(price != null ? '$buyBtn（$price）' : buyBtn, style: style);
+    }
+    return Text.rich(
+      TextSpan(children: [
+        TextSpan(text: '$buyBtn（'),
+        if (price != null && price != partnerPrice) ...[
+          TextSpan(
+            text: price,
+            style: TextStyle(
+              fontWeight: FontWeight.w500,
+              decoration: TextDecoration.lineThrough,
+              decorationColor: AppTheme.volt,
+            ),
+          ),
+          const TextSpan(text: ' '),
+        ],
+        TextSpan(text: '$partnerPrice）'),
+      ]),
+      style: style,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = IapStrings.of(context, IapManager.remainingRuns);
     final price = IapManager.localizedPrice;
+    final partnerPrice = IapManager.partnerPrice(_refController.text);
     final busy = IapManager.isBusy;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
@@ -127,12 +154,9 @@ class _IapUnlockSheetState extends State<IapUnlockSheet> {
                             color: AppTheme.volt,
                           ),
                         )
-                      : Text(
-                          price != null ? '${s.buyBtn}（$price）' : s.buyBtn,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w900,
-                          ),
+                      : FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: _buyLabel(s.buyBtn, price, partnerPrice),
                         ),
                 ),
               ),
@@ -158,7 +182,7 @@ class _IapUnlockSheetState extends State<IapUnlockSheet> {
 
               const SizedBox(height: 12),
 
-              // 任意の「紹介コード」欄（Bigshifu等のカウント用。Android紹介リンク経由なら自動入力）
+              // 任意の「紹介コード」欄（合っていれば値引き価格に変わる。Android紹介リンク経由なら自動入力）
               if (!_showRefInput)
                 Center(
                   child: TextButton(
@@ -179,7 +203,9 @@ class _IapUnlockSheetState extends State<IapUnlockSheet> {
                   decoration: InputDecoration(
                     isDense: true,
                     labelText: s.refLabel,
-                    hintText: 'bigshifu',
+                    suffixIcon: partnerPrice != null
+                        ? Icon(Icons.check_circle, color: AppTheme.deepGreen)
+                        : null,
                     filled: true,
                     fillColor: Colors.white,
                     border: OutlineInputBorder(
@@ -187,7 +213,10 @@ class _IapUnlockSheetState extends State<IapUnlockSheet> {
                       borderSide: const BorderSide(color: AppTheme.line),
                     ),
                   ),
-                  onChanged: (v) => ReferralTracker.setManualCode(v),
+                  onChanged: (v) {
+                    ReferralTracker.setManualCode(v);
+                    setState(() {});
+                  },
                 ),
 
               const SizedBox(height: 4),

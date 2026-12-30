@@ -11,6 +11,19 @@ const bool kIapFreemiumEnabled =
 /// App Store Connect と Google Play Console の両方で同じ商品IDを登録する（非消費型・買い切り）
 const String kFullUnlockProductId = 'runbike_full_unlock';
 
+/// 紹介コードを入れた人だけに出す、値引き版の商品（紹介コード → 商品ID）。
+/// 中身は通常のフル版と同じ。どのコードから何本売れたかは、この商品の売上本数でそのまま分かる。
+/// こちらも両方のストアに同じ商品IDで登録する。
+const Map<String, String> kPartnerProductIds = {
+  'bigshifu': 'runbike_full_unlock_bigshifu',
+};
+
+/// 買うとフル版になる商品すべて
+final Set<String> kAllUnlockProductIds = {
+  kFullUnlockProductId,
+  ...kPartnerProductIds.values,
+};
+
 /// 有料買い切りアプリとして配信していた最後のビルド番号（v1.3.0+36）。
 /// これ以前の版を初回ダウンロードしていた既存ユーザーは、無料化後も自動で永久フル版のままにする。
 const int kLastPaidOnlyBuild = 36;

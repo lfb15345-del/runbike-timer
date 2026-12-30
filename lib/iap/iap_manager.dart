@@ -25,7 +25,8 @@ class IapManager {
 
   static bool _isUnlocked = false;
   static int _runsUsed = 0;
-  static ProductDetails? _product;
+  /// ストアから取れた商品（商品ID → 商品）
+  static Map<String, ProductDetails> _products = {};
   static bool _isBusy = false;
   static String? _lastError;
   static StreamSubscription<List<PurchaseDetails>>? _purchaseSub;
@@ -50,7 +51,21 @@ class IapManager {
   static bool get canStartRun => !isActive || _isUnlocked || _runsUsed < maxFreeRuns;
 
   /// ストアから取得した現在地の価格表示（例: "¥500" / "$1.99" / "¥15"）
-  static String? get localizedPrice => _product?.price;
+  static String? get localizedPrice => _products[kFullUnlockProductId]?.price;
+
+  /// 紹介コードを入れた人の値引き後の価格。コードが違う・商品が取れていないときは null
+  static String? partnerPrice(String? code) => _partnerProduct(code)?.price;
+
+  static ProductDetails? _partnerProduct(String? code) =>
+      _products[kPartnerProductIds[ReferralTracker.normalizeCode(code)]];
+
+  /// ストアから商品の情報を取り直す
+  static Future<void> _loadProducts(InAppPurchase iap) async {
+    final resp = await iap.queryProductDetails(kAllUnlockProductIds);
+    if (resp.productDetails.isEmpty) return;
+    _products = {for (final p in resp.productDetails) p.id: p};
+    version.value++;
+  }
 
   /// 購入・復元処理中かどうか
   static bool get isBusy => _isBusy;
@@ -210,14 +225,10 @@ class IapManager {
       },
     );
 
-    final resp = await iap.queryProductDetails({kFullUnlockProductId});
-    if (resp.productDetails.isNotEmpty) {
-      _product = resp.productDetails.first;
-      version.value++;
-    }
+    await _loadProducts(iap);
   }
 
-  /// 1タップで買い切りフル版を購入する
+  /// 1タップで買い切りフル版を購入する（紹介コードが合っていれば、値引き版の商品で買う）
   static Future<bool> buyFullUnlock({String? referralCode}) async {
     if (!isActive || _isUnlocked) return true;
     if (referralCode != null) {
@@ -229,19 +240,21 @@ class IapManager {
 
     try {
       final iap = InAppPurchase.instance;
-      if (_product == null) {
-        final resp = await iap.queryProductDetails({kFullUnlockProductId});
-        if (resp.productDetails.isNotEmpty) {
-          _product = resp.productDetails.first;
-        }
+      final wantsPartner = kPartnerProductIds
+          .containsKey(ReferralTracker.normalizeCode(referralCode));
+      if (_products[kFullUnlockProductId] == null ||
+          (wantsPartner && _partnerProduct(referralCode) == null)) {
+        await _loadProducts(iap);
       }
-      if (_product == null) {
+      final product =
+          _partnerProduct(referralCode) ?? _products[kFullUnlockProductId];
+      if (product == null) {
         _isBusy = false;
         _lastError = 'store_product_not_found';
         version.value++;
         return false;
       }
-      final param = PurchaseParam(productDetails: _product!);
+      final param = PurchaseParam(productDetails: product);
       final started = await iap.buyNonConsumable(purchaseParam: param);
       if (!started) {
         _isBusy = false;
@@ -285,9 +298,8 @@ class IapManager {
   }
 
   static Future<void> _onPurchaseUpdated(List<PurchaseDetails> list) async {
-    final iap = InAppPurchase.instance;
     for (final p in list) {
-      if (p.productID != kFullUnlockProductId) continue;
+      if (!kAllUnlockProductIds.contains(p.productID)) continue;
 
       if (p.status == PurchaseStatus.pending) {
         _isBusy = true;
@@ -319,13 +331,14 @@ class IapManager {
           unawaited(ReferralTracker.reportPurchase(
             platform: platform,
             txId: txId,
+            product: p.productID,
           ));
         }
       }
 
       if (p.pendingCompletePurchase) {
         try {
-          await iap.completePurchase(p);
+          await InAppPurchase.instance.completePurchase(p);
         } catch (e) {
           debugPrint('completePurchaseエラー: $e');
         }
@@ -339,10 +352,20 @@ class IapManager {
   }
 
   @visibleForTesting
+  static void setProductsForTest(List<ProductDetails> products) {
+    _products = {for (final p in products) p.id: p};
+    version.value++;
+  }
+
+  @visibleForTesting
+  static Future<void> handlePurchasesForTest(List<PurchaseDetails> list) =>
+      _onPurchaseUpdated(list);
+
+  @visibleForTesting
   static void resetForTest() {
     _isUnlocked = false;
     _runsUsed = 0;
-    _product = null;
+    _products = {};
     _isBusy = false;
     _lastError = null;
     isActiveOverride = null;

@@ -114,6 +114,7 @@ class ReferralTracker {
     required String platform, // 'ios' or 'android'
     required String txId,
     String? overrideRef,
+    String product = kFullUnlockProductId,
   }) async {
     final ref = normalizeCode(overrideRef) ?? _savedRef;
     if (ref == null || txId.trim().isEmpty) return false;
@@ -126,7 +127,7 @@ class ReferralTracker {
       'ref': ref,
       'platform': platform,
       'txId': txId,
-      'product': kFullUnlockProductId,
+      'product': product,
     });
 
     final ok = await _postJson(payload);
