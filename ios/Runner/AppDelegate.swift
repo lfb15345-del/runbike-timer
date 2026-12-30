@@ -29,7 +29,8 @@ import UIKit
           Task {
             do {
               let verification = try await AppTransaction.shared
-              if case .verified(let tx) = verification {
+              // テスト環境（審査・TestFlight）の値は本当の購入記録ではないので使わない
+              if case .verified(let tx) = verification, tx.environment == .production {
                 DispatchQueue.main.async { result(tx.originalAppVersion) }
               } else {
                 DispatchQueue.main.async { result(nil) }

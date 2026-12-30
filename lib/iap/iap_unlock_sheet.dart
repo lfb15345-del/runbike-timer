@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme.dart';
 import 'iap_manager.dart';
+import 'iap_strings.dart';
 import 'referral_tracker.dart';
 
 /// App Store / Google Play の買い切りフル版をワンタップで解放するシート
@@ -58,7 +59,7 @@ class _IapUnlockSheetState extends State<IapUnlockSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final s = _IapStrings.of(context, IapManager.remainingRuns);
+    final s = IapStrings.of(context, IapManager.remainingRuns);
     final price = IapManager.localizedPrice;
     final busy = IapManager.isBusy;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
@@ -209,76 +210,6 @@ class _IapUnlockSheetState extends State<IapUnlockSheet> {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _IapStrings {
-  final String title;
-  final String endedMsg;
-  final String activeMsg;
-  final String buyBtn;
-  final String oneTimeNote;
-  final String haveRefCode;
-  final String refLabel;
-  final String restoreBtn;
-  final String errorMsg;
-
-  const _IapStrings({
-    required this.title,
-    required this.endedMsg,
-    required this.activeMsg,
-    required this.buyBtn,
-    required this.oneTimeNote,
-    required this.haveRefCode,
-    required this.refLabel,
-    required this.restoreBtn,
-    required this.errorMsg,
-  });
-
-  static _IapStrings of(BuildContext context, int remaining) {
-    final code = Localizations.localeOf(context).languageCode;
-    if (code == 'ja') {
-      return _IapStrings(
-        title: 'フル版を解放（買い切り）',
-        endedMsg:
-            '${IapManager.maxFreeRuns}回の無料体験が終わりました。\n一度の購入で、すべての機能をずっと無制限で使えます。',
-        activeMsg:
-            '無料体験はあと $remaining 回です。\nフル版にすると回数無制限でずっと使えます。',
-        buyBtn: 'フル版を購入する',
-        oneTimeNote: '※ 買い切り（月額課金なし・広告なし）',
-        haveRefCode: '紹介コードをお持ちの方（任意）',
-        refLabel: '紹介コード（任意）',
-        restoreBtn: '購入を復元する（機種変更・購入済みの方）',
-        errorMsg: '購入を開始できませんでした。通信環境をご確認のうえお試しください。',
-      );
-    }
-    if (code == 'zh') {
-      return _IapStrings(
-        title: '解锁完整版（一次买断）',
-        endedMsg:
-            '${IapManager.maxFreeRuns}次免费体验已用完。\n一次买断即可永久无限次使用全部功能，无月费无广告。',
-        activeMsg: '当前免费体验剩余 $remaining 次。\n解锁完整版即可永久无限次使用。',
-        buyBtn: '立即解锁完整版',
-        oneTimeNote: '※ 一次买断，无月费、无广告',
-        haveRefCode: '有推荐码？（选填）',
-        refLabel: '推荐码（选填）',
-        restoreBtn: '恢复已购买项目（换手机或已购用户）',
-        errorMsg: '暂时无法发起购买，请检查网络后重试。',
-      );
-    }
-    return _IapStrings(
-      title: 'Unlock Full Version',
-      endedMsg:
-          'You have used all ${IapManager.maxFreeRuns} free trial runs.\nUnlock permanently with a single one-time purchase.',
-      activeMsg:
-          '$remaining free trial runs left.\nUnlock permanently for unlimited use.',
-      buyBtn: 'Unlock Full Version',
-      oneTimeNote: '* One-time purchase — no subscription, no ads',
-      haveRefCode: 'Have a referral code? (Optional)',
-      refLabel: 'Referral code (optional)',
-      restoreBtn: 'Restore Purchase',
-      errorMsg: 'Could not start purchase. Please check your connection and try again.',
     );
   }
 }

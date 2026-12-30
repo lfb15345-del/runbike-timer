@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -37,6 +38,35 @@ void main() {
       expect(IapManager.isLegacyPaidVersionString('37'), isFalse);
       expect(IapManager.isLegacyPaidVersionString('1.4.0'), isFalse);
       expect(IapManager.isLegacyPaidVersionString(null), isFalse);
+    });
+
+    test('審査・TestFlight（Apple がいつも "1.0" を返す）では購入済み扱いにせず、購入画面を出せる', () async {
+      expect(IapManager.isLegacyPaidVersionString('1.0'), isFalse);
+      IapManager.isActiveOverride = true;
+      await IapManager.init(
+        originalVersionFetcher: () async => '1.0',
+        hasExistingDataChecker: () async => false,
+        connectStore: false,
+      );
+      expect(IapManager.isUnlocked, isFalse);
+      expect(IapManager.remainingRuns, 10);
+    });
+
+    test('ストアの返事が遅くても起動を待たせず、返事が来たら既存購入者を解放する', () async {
+      IapManager.isActiveOverride = true;
+      final reply = Completer<String?>();
+      await IapManager.init(
+        originalVersionFetcher: () => reply.future,
+        hasExistingDataChecker: () async => false,
+        connectStore: false,
+        waitForStore: false,
+      ).timeout(const Duration(seconds: 1));
+      expect(IapManager.isUnlocked, isFalse);
+      expect(IapManager.canStartRun, isTrue);
+
+      reply.complete('30');
+      await pumpEventQueue();
+      expect(IapManager.isUnlocked, isTrue);
     });
 
     test('すでに子どもデータが入っている既存端末も自動で永久フル版になる', () async {

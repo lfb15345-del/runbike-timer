@@ -59,31 +59,60 @@ class IapManager {
   static String? get lastError => _lastError;
 
   /// 起動時に1回呼ぶ
+  ///
+  /// [waitForStore] を false にすると、端末内の確認だけ待って戻り、
+  /// ストアやサーバーとの通信は裏で続ける（電波の弱い練習場所でも、すぐ起動できるように）。
   static Future<void> init({
     Future<String?> Function()? originalVersionFetcher,
     Future<bool> Function()? hasExistingDataChecker,
     bool connectStore = true,
+    bool waitForStore = true,
   }) async {
     if (!isActive) return;
-
-    final isAndroid = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
-    final isIos = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 
     try {
       final prefs = await SharedPreferences.getInstance();
       _isUnlocked = prefs.getBool(_keyUnlocked) ?? false;
       _runsUsed = prefs.getInt(_keyRunsUsed) ?? 0;
 
-      // 1. 既存有料購入者の自動保護（初回のみ判定＋iOSレシート確認）
-      if (!_isUnlocked) {
-        final legacyPaid = await _detectLegacyPaidUser(
-          prefs: prefs,
-          isIos: isIos,
-          originalVersionFetcher: originalVersionFetcher,
-          hasExistingDataChecker: hasExistingDataChecker,
-        );
-        if (legacyPaid) {
-          await _markUnlocked(prefs);
+      // 端末内の記録だけで分かる既存購入者（アップデート組）は、ここで解放する
+      if (!_isUnlocked &&
+          await _hasLegacyLocalData(prefs, hasExistingDataChecker)) {
+        await _markUnlocked(prefs);
+      }
+    } catch (e) {
+      debugPrint('IAP初期化エラー: $e');
+    }
+    version.value++;
+
+    final online = _initOnline(
+      originalVersionFetcher: originalVersionFetcher,
+      connectStore: connectStore,
+    );
+    if (waitForStore) {
+      await online;
+    } else {
+      unawaited(online);
+    }
+  }
+
+  /// 通信が要る準備（Apple の購入記録・紹介コード・商品の価格）
+  static Future<void> _initOnline({
+    Future<String?> Function()? originalVersionFetcher,
+    required bool connectStore,
+  }) async {
+    final isAndroid = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+    final isIos = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+
+    try {
+      // 1. 再インストール・機種変更した既存購入者（iOS）を Apple の購入記録で見分ける
+      if (!_isUnlocked && (isIos || originalVersionFetcher != null)) {
+        final origVer = originalVersionFetcher != null
+            ? await originalVersionFetcher()
+            : await _fetchIosOriginalAppVersion();
+        if (isLegacyPaidVersionString(origVer)) {
+          await _markUnlocked(await SharedPreferences.getInstance());
+          version.value++;
         }
       }
 
@@ -100,40 +129,26 @@ class IapManager {
     version.value++;
   }
 
-  /// 既存有料購入者（v1.3.0+36以前）かどうかを二重チェックする
-  static Future<bool> _detectLegacyPaidUser({
-    required SharedPreferences prefs,
-    required bool isIos,
-    Future<String?> Function()? originalVersionFetcher,
+  /// すでに子ども登録や走行データがある既存端末（アップデート組）か。
+  /// この版の最初の起動のときだけ見る（あとで登録した新しい人を購入済み扱いにしないため）
+  static Future<bool> _hasLegacyLocalData(
+    SharedPreferences prefs,
     Future<bool> Function()? hasExistingDataChecker,
-  }) async {
-    // チェックA: iOS AppTransaction の originalAppVersion（ビルド番号 <= 36 なら有料版購入者）
-    if (isIos || originalVersionFetcher != null) {
-      final origVer = originalVersionFetcher != null
-          ? await originalVersionFetcher()
-          : await _fetchIosOriginalAppVersion();
-      if (isLegacyPaidVersionString(origVer)) {
-        return true;
-      }
-    }
-
-    // チェックB: すでにアプリに子ども登録や走行データがある既存端末（アップデート組）
-    final alreadyChecked = prefs.getBool(_keyLegacyChecked) ?? false;
-    if (!alreadyChecked) {
-      await prefs.setBool(_keyLegacyChecked, true);
-      final hasData = hasExistingDataChecker != null
-          ? await hasExistingDataChecker()
-          : await _hasExistingLocalData();
-      if (hasData) return true;
-    }
-
-    return false;
+  ) async {
+    if (prefs.getBool(_keyLegacyChecked) ?? false) return false;
+    await prefs.setBool(_keyLegacyChecked, true);
+    return hasExistingDataChecker != null
+        ? await hasExistingDataChecker()
+        : await _hasExistingLocalData();
   }
 
   /// AppTransaction.originalAppVersion（"36" や "1.3.0" など）が有料版時代のものか判定
   static bool isLegacyPaidVersionString(String? rawVersion) {
     if (rawVersion == null || rawVersion.trim().isEmpty) return false;
     final trimmed = rawVersion.trim();
+    // Apple のテスト環境（審査・TestFlight）は、だれにでも必ず "1.0" を返す。
+    // これを購入済み扱いにすると、審査の人に購入画面が出ない。
+    if (trimmed == '1.0') return false;
     // 整数ビルド番号（Apple の本番環境は CFBundleVersion = "36" のような整数）
     final asInt = int.tryParse(trimmed);
     if (asInt != null) {

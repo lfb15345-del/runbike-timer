@@ -32,7 +32,7 @@ void main() async {
   await DatabaseService.init();
   await AppTheme.load();
   await TrialManager.init();
-  await IapManager.init();
+  await IapManager.init(waitForStore: false);
   // 音の基本設定（ほかのアプリの音と共存・裏に回っても鳴らせる）
   await BackgroundKeeper.init();
   // 声のカウントダウンの言語（まだ選んでいなければアプリの言語に合わせる）

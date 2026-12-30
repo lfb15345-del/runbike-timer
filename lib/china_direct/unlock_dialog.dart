@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../constants/store_config.dart';
 import '../iap/iap_manager.dart';
+import '../iap/iap_strings.dart';
 import '../iap/iap_unlock_sheet.dart';
 import '../theme.dart';
 import 'trial_manager.dart';
@@ -160,12 +161,16 @@ class TrialStatusBanner extends StatelessWidget {
     required bool isIap,
     required Future<bool> Function(bool ended) onTap,
   }) {
-    final s = _UnlockStrings.of(context, remaining);
     final ended = remaining <= 0;
-    final lang = Localizations.localeOf(context).languageCode;
-    final iapBtnLabel = lang == 'ja'
-        ? 'フル版解放'
-        : (lang == 'zh' ? '解锁完整版' : 'Unlock');
+    final String leftText, endedText, buttonText;
+    if (isIap) {
+      final s = IapStrings.of(context, remaining);
+      (leftText, endedText, buttonText) = (s.badgeLeft, s.badgeEnded, s.badgeBtn);
+    } else {
+      final s = _UnlockStrings.of(context, remaining);
+      (leftText, endedText, buttonText) =
+          (s.trialRemaining, s.trialEndedBadge, s.enterCodeBtn);
+    }
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Container(
@@ -191,7 +196,7 @@ class TrialStatusBanner extends StatelessWidget {
             const SizedBox(width: 6),
             Expanded(
               child: Text(
-                ended ? s.trialEndedBadge : s.trialRemaining,
+                ended ? endedText : leftText,
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
@@ -211,7 +216,7 @@ class TrialStatusBanner extends StatelessWidget {
               ),
               onPressed: () => onTap(ended),
               child: Text(
-                isIap ? iapBtnLabel : s.enterCodeBtn,
+                buttonText,
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
